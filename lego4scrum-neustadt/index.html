@@ -1,0 +1,1020 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Neustadt Scrum-Begleiter</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700;800&display=swap">
+<style>
+/* Konzept: eine Lego-Bauanleitung für die Stadt. Grund = graue Bauplatte mit Noppen,
+   Navigation = Buslinie mit Haltestellen, jeder Schritt = ein Stein mit Nummer.
+   Pro Ansicht genau ein Blickpunkt: links „Was tun wir jetzt“, rechts das Werkzeug. */
+:root{
+  --plate:#EEF1F4; --stud:rgba(31,45,61,.07); --panel:#FFFFFF; --soft:#F1F4F7;
+  --ink:#1F2D3D; --muted:#5C6C7D; --line:#C7D1DB;
+  --red:#C91A09; --yellow:#F2C230; --blue:#0B5CC2; --green:#1F7A3E;
+  --on-yellow:#2A2100; --sign:#F6D10F; --sign-ink:#141414;
+  --font-display:"Bricolage Grotesque","Arial Black",system-ui,sans-serif;
+  --font-body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --plate:#111820; --stud:rgba(255,255,255,.045); --panel:#1A2430; --soft:#212D3A;
+  --ink:#E8EEF4; --muted:#9EADBC; --line:#2E3C4B;
+  --red:#E5493B; --yellow:#F5CC45; --blue:#3E8AEE; --green:#3DA563;
+  --on-yellow:#2A2100; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --plate:#111820; --stud:rgba(255,255,255,.045); --panel:#1A2430; --soft:#212D3A;
+  --ink:#E8EEF4; --muted:#9EADBC; --line:#2E3C4B;
+  --red:#E5493B; --yellow:#F5CC45; --blue:#3E8AEE; --green:#3DA563;
+  --on-yellow:#2A2100; color-scheme:dark}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background-color:var(--plate);
+  color:var(--ink);font-family:var(--font-body);font-size:17px;line-height:1.5}
+button,input{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;line-height:1.1}
+p{margin:0}
+.wrap{max-width:1360px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
+.muted{color:var(--muted)}
+
+/* ---------- Kopf: Marke + Buslinie ---------- */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--panel)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--panel);border-bottom:2px solid var(--line)}
+.top .bar{display:flex;align-items:center;gap:14px;padding-block:10px 4px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand b{font-family:var(--font-display);font-weight:800;font-size:20px;letter-spacing:-.2px}
+.brand span{font-size:13px;color:var(--muted)}
+.tools{display:flex;gap:6px;align-items:center}
+.tbtn{border:1.5px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 11px;cursor:pointer;font-size:14px;font-weight:600}
+.tbtn:hover{background:var(--soft)}
+.running{display:none;align-items:center;gap:8px;font-size:13px;background:var(--soft);border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;text-decoration:none;color:var(--ink);white-space:nowrap}
+.running.on{display:inline-flex}
+.running b{font-family:var(--font-body);font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
+
+.line{overflow-x:auto;scrollbar-width:thin;padding:8px 0 10px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:7fr 4fr 5fr 7fr 6fr 17fr 17fr 15fr 19fr;gap:5px;min-width:900px}
+.steps a{position:relative;display:flex;flex-direction:column;justify-content:center;height:38px;padding:0 10px;border-radius:6px;text-decoration:none;
+  background:var(--soft);color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--line);transition:background .15s}
+.steps a:hover{background:color-mix(in srgb,var(--ink) 8%,var(--soft))}
+.sname{font-weight:700;font-size:13.5px;line-height:1.15;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stime{display:none}
+.steps a.past{background:color-mix(in srgb,var(--ink) 14%,var(--soft));box-shadow:none}
+.steps a.past .sname{color:var(--muted)}
+.steps a[aria-current="page"]{background:var(--ink);box-shadow:none;margin-top:5px;height:33px}
+.steps a[aria-current="page"] .sname{color:var(--panel)}
+.steps a[aria-current="page"] .stime{color:var(--panel);opacity:.75}
+.steps a[aria-current="page"]::before,.steps a[aria-current="page"]::after{content:"";position:absolute;top:-6px;width:14px;height:7px;border-radius:3px 3px 0 0;background:var(--ink)}
+.steps a[aria-current="page"]::before{left:10px}.steps a[aria-current="page"]::after{left:30px}
+
+/* ---------- Ansicht: Kopf mit Stein-Nummer ---------- */
+main .wrap{padding-block:26px 56px}
+.view{display:none}
+.view.active{display:block}
+.vhead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center;margin-bottom:22px}
+@media (max-width:820px){.vhead{grid-template-columns:auto minmax(0,1fr)}.vhead .tchip{grid-column:1 / -1}}
+.badge{--bc:var(--red);position:relative;width:66px;height:52px;border-radius:7px;background:var(--bc);color:#fff;display:grid;place-items:center;
+  font-family:var(--font-display);font-weight:800;font-size:28px;margin-top:9px}
+.badge::before,.badge::after{content:"";position:absolute;top:-9px;width:17px;height:10px;border-radius:5px 5px 0 0;background:var(--bc)}
+.badge::before{left:11px}.badge::after{right:11px}
+.badge.y{--bc:var(--yellow);color:var(--on-yellow)}.badge.b{--bc:var(--blue)}.badge.g{--bc:var(--green)}.badge.k{--bc:var(--ink);color:var(--panel)}
+.vhead h1{font-weight:800;font-size:clamp(30px,3.6vw,50px);letter-spacing:-.6px}
+.vhead .lead{font-size:clamp(17px,1.4vw,20px);color:var(--muted);margin-top:6px;max-width:62ch}
+
+/* Timer-Stein (alle Ansichten außer Sprint) */
+.tchip{position:relative;display:flex;align-items:center;gap:14px;background:var(--panel);border:2px solid var(--ink);border-radius:10px;padding:10px 14px;margin-top:9px}
+.tchip::before,.tchip::after{content:"";position:absolute;top:-10px;width:20px;height:9px;border-radius:5px 5px 0 0;background:var(--ink)}
+.tchip::before{left:18px}.tchip::after{left:48px}
+.tchip .clock{font-family:var(--font-body);font-weight:800;font-size:44px;line-height:1;font-variant-numeric:tabular-nums;min-width:3.2ch}
+.tchip .clock.over{color:var(--red)}
+.tchip .meta{display:flex;flex-direction:column;gap:6px}
+.tchip .ph{font-size:13px;color:var(--muted);font-weight:600}
+.tchip .row{display:flex;gap:6px}
+.btn{border:1.5px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:700;font-size:15px}
+.btn:hover{background:var(--soft)}
+.btn.go{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.btn.go:hover{opacity:.9}
+.btn:disabled{opacity:.4;cursor:default}
+
+/* ---------- Bausteine für Inhalte ---------- */
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.sheet{background:var(--panel);border-radius:14px;padding:clamp(18px,2.4vw,30px);box-shadow:0 1px 0 var(--line),0 0 0 1px var(--line)}
+.sheet h2{font-weight:700;font-size:24px;margin-bottom:14px}
+.todo{list-style:none;margin:0;padding:0;counter-reset:t;display:grid;gap:18px}
+.todo li{counter-increment:t;display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;align-items:start;font-size:clamp(19px,1.7vw,24px);line-height:1.4}
+.todo li::before{content:counter(t);position:relative;display:grid;place-items:center;width:44px;height:34px;margin-top:6px;border-radius:6px;background:var(--yellow);color:var(--on-yellow);
+  font-family:var(--font-display);font-weight:800;font-size:19px;box-shadow:inset 0 -4px 0 rgb(0 0 0/.12)}
+.todo b{font-weight:800}
+
+/* Ortsschilder: gelbe Tafel, schwarzer Innenrahmen, zwei Pfosten */
+.signs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px 18px}
+.sign{display:flex;flex-direction:column;align-items:center}
+.sign .plate{width:100%;aspect-ratio:2.4/1;background:var(--sign);border-radius:12px;padding:7px;box-shadow:0 3px 0 rgb(0 0 0/.22);position:relative;z-index:1}
+.sign .frame{height:100%;border:4px solid var(--sign-ink);border-radius:7px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px;padding:4px 10px}
+.sign .kreis{font-family:var(--font-body);font-weight:700;font-size:12px;color:var(--sign-ink);opacity:.8;letter-spacing:.2px}
+.sign input{width:100%;border:0;background:transparent;color:var(--sign-ink);text-align:center;font-family:var(--font-body);font-weight:800;font-size:clamp(21px,1.9vw,27px);letter-spacing:-.3px;padding:0}
+.sign input::placeholder{color:rgb(20 20 20/.35);font-weight:700}
+.sign input:focus{outline:none}
+.sign .plate:focus-within{outline:3px solid var(--blue);outline-offset:4px}
+.sign .posts{display:flex;justify-content:space-between;width:46%;margin-top:-2px}
+.sign .posts i{width:9px;height:22px;border-radius:0 0 3px 3px;background:linear-gradient(90deg,#8E979F,#C3CAD0 45%,#8E979F)}
+/* Willkommen */
+.welcome{min-height:calc(100vh - 220px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:26px;padding-block:20px}
+.wall{display:flex;flex-direction:column;align-items:center;gap:12px}
+.wall div{display:flex;gap:6px}
+.wb{--c:var(--red);position:relative;width:clamp(64px,7vw,96px);height:clamp(30px,3.2vw,42px);border-radius:6px;background:var(--c);box-shadow:inset 0 -6px 0 rgb(0 0 0/.15);animation:drop .5s cubic-bezier(.3,1.4,.6,1) both}
+.wb::before,.wb::after{content:"";position:absolute;top:-9px;width:22%;height:10px;border-radius:4px 4px 0 0;background:var(--c)}
+.wb::before{left:16%}.wb::after{right:16%}
+@keyframes drop{from{transform:translateY(-40px);opacity:0}}
+.welcome h1{font-weight:800;font-size:clamp(46px,7vw,104px);letter-spacing:-1.5px;line-height:1;max-width:14ch}
+.welcome p{font-size:clamp(19px,1.8vw,26px);color:var(--muted);max-width:40ch}
+.welcome .btn{font-size:20px;padding:14px 30px;text-decoration:none}
+.brand{text-decoration:none;color:inherit}
+/* Brief */
+.letter{max-width:880px;margin:0 auto;background:var(--panel);border-radius:6px;box-shadow:0 0 0 1px var(--line),0 18px 40px -24px rgb(0 0 0/.45);padding:clamp(22px,4vw,56px)}
+.lhead{display:flex;align-items:center;gap:16px;border-bottom:2px solid var(--ink);padding-bottom:16px;margin-bottom:22px}
+.lhead b{font-family:var(--font-display);font-weight:800;font-size:22px;display:block}
+.lhead span{font-size:14px;color:var(--muted)}
+.lmeta{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;font-size:15px;color:var(--muted);margin-bottom:24px}
+.lmeta b{color:var(--ink)}
+.letter .body{font-size:clamp(20px,2vw,27px);line-height:1.55;display:grid;gap:18px}
+.letter .sig{font-family:var(--font-display);font-weight:700}
+
+/* Kreislauf */
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.toolbar .count{font-weight:800;font-variant-numeric:tabular-nums;margin-right:auto;font-size:18px}
+.cyc{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:1000px){.cyc{grid-template-columns:minmax(0,1fr)}}
+.cyclebox{overflow-x:auto;padding-top:10px}
+.cycle{position:relative;width:100%;min-width:540px;aspect-ratio:1000/560;container-type:inline-size}
+.cycle svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.slot{position:absolute;border:2px dashed var(--line);border-radius:9px;display:flex;align-items:center;justify-content:center;text-align:center;padding:2px 6px;
+  font-size:clamp(10px,1.45cqw,16px);line-height:1.2;color:var(--muted);background:color-mix(in srgb,var(--panel) 80%,transparent);cursor:pointer;transition:background .2s,border-color .2s}
+.slot.hot{border-color:var(--blue);border-style:solid;background:color-mix(in srgb,var(--blue) 12%,var(--panel))}
+.slot.done{--tc:var(--blue);border:0;transition:none;background:var(--tc);color:#fff;box-shadow:inset 0 -5px 0 rgb(0 0 0/.14)}
+.slot.done.t-Artefakt{color:var(--on-yellow)}
+.slot.done::before,.slot.done::after{content:"";position:absolute;top:-7px;width:16%;height:8px;border-radius:4px 4px 0 0;background:var(--tc)}
+.slot.done::before{left:18%}.slot.done::after{right:18%}
+.slot.done span{font-family:var(--font-display);font-weight:800;font-size:clamp(11px,1.9cqw,21px);line-height:1.08}
+.slot.wrong{animation:shake .35s;border-color:var(--red);border-style:solid}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pool{display:flex;flex-wrap:wrap;gap:16px 12px;margin-top:22px;padding-top:16px;border-top:2px dashed var(--line);min-height:56px}
+.pool:empty::after{content:"Alle Steine verbaut.";color:var(--muted);font-weight:700}
+.chip{--c:var(--blue);position:relative;border:0;border-radius:7px;background:var(--c);color:#fff;font-family:var(--font-display);font-weight:800;font-size:18px;padding:9px 16px;margin-top:7px;
+  cursor:grab;user-select:none;touch-action:none;box-shadow:inset 0 -4px 0 rgb(0 0 0/.15)}
+.chip.yel{color:var(--on-yellow)}
+.chip::before,.chip::after{content:"";position:absolute;top:-7px;width:16px;height:8px;border-radius:4px 4px 0 0;background:var(--c)}
+.chip::before{left:14px}.chip::after{right:14px}
+.chip[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:3px}
+.chip.ghost{position:fixed;z-index:50;pointer-events:none;box-shadow:0 12px 26px rgb(0 0 0/.3);cursor:grabbing;margin:0}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin-top:16px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:16px;height:12px;border-radius:3px;display:inline-block}
+.explain .tag{display:inline-block;border-radius:6px;padding:3px 10px;font-weight:800;font-size:14px;color:#fff;margin-bottom:10px}
+.explain h2{font-size:clamp(26px,2.4vw,34px);font-weight:800;margin-bottom:10px}
+.explain p{font-size:20px}
+.explain .today{margin-top:16px;padding:12px 14px;background:var(--soft);border-radius:8px;font-size:17px}
+.explain .empty{color:var(--muted);font-size:18px}
+
+/* Größen als Steine */
+.sizes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:end}
+@media (max-width:560px){.sizes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.size{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.size svg{height:auto;max-width:100%}
+.size b{font-family:var(--font-display);font-weight:800;font-size:28px;line-height:1}
+.size .pts{font-weight:700;font-size:14px}
+.size .d{font-size:13px;color:var(--muted);line-height:1.3}
+.note{margin-top:20px;padding:14px 16px;border-radius:10px;background:var(--soft);font-size:16px}
+
+/* ---------- Sprint ---------- */
+.phases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:6px 0 22px}
+.phase{--pc:var(--blue);position:relative;border:0;border-radius:8px;padding:10px 12px;text-align:left;cursor:pointer;background:color-mix(in srgb,var(--pc) 16%,var(--panel));color:var(--ink);margin-top:8px}
+.phase::before,.phase::after{content:"";position:absolute;top:-8px;width:20px;height:9px;border-radius:4px 4px 0 0;background:color-mix(in srgb,var(--pc) 16%,var(--panel))}
+.phase::before{left:14px}.phase::after{left:42px}
+.phase .n{display:block;font-family:var(--font-display);font-weight:800;font-size:clamp(17px,1.6vw,22px)}
+.phase .m{font-size:13px;color:var(--muted);font-weight:600}
+.phase.now{background:var(--pc);color:#fff}
+.phase.now::before,.phase.now::after{background:var(--pc)}
+.phase.now .m{color:inherit;opacity:.85}
+.phase.now.yel{color:var(--on-yellow)}
+.phase.past{opacity:.55}
+.sprintgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:960px){.sprintgrid{grid-template-columns:minmax(0,1fr)}}
+.stage{--pc:var(--blue);position:relative;border-radius:14px;padding:clamp(18px,2.4vw,30px);background:var(--pc);color:#fff;margin-top:12px;box-shadow:inset 0 -10px 0 rgb(0 0 0/.12)}
+.stage.yel{color:var(--on-yellow)}
+.stage .studs-top{position:absolute;left:28px;right:28px;top:-12px;display:flex;justify-content:space-between}
+.stage .studs-top i{width:44px;height:13px;border-radius:7px 7px 0 0;background:var(--pc)}
+.stage .label{font-family:var(--font-display);font-weight:800;font-size:clamp(24px,3vw,40px)}
+.stage .clock{font-family:var(--font-body);font-weight:800;font-size:clamp(110px,15vw,230px);line-height:.95;font-variant-numeric:tabular-nums;letter-spacing:-4px;margin:6px 0 10px}
+.stage .what{font-size:clamp(18px,1.6vw,23px);max-width:44ch;font-weight:500}
+.stage.over .clock{animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.35}}
+.studrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.studrow i{width:clamp(18px,2vw,26px);aspect-ratio:1;border-radius:50%;border:3px solid currentColor;opacity:.85}
+.studrow i.full{background:currentColor}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.controls .btn{font-size:16px;padding:11px 18px}
+.daily{display:none;margin-top:16px;border-radius:14px;padding:18px 22px;background:var(--ink);color:var(--panel)}
+.daily.on{display:block;animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.97);opacity:0}}
+.daily .h{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.daily h3{font-size:clamp(24px,2.4vw,32px);font-weight:800}
+.daily ol{margin:10px 0 0 22px;padding:0;font-size:21px;display:grid;gap:4px}
+.daily .btn{background:var(--panel);color:var(--ink);border-color:var(--panel)}
+.daily .s{margin-top:8px;opacity:.75;font-size:15px}
+.ring{margin-top:22px}
+.ring svg{display:block;width:100%;max-width:640px;height:auto;margin:0 auto}
+.ring .seg{fill:none;stroke-width:28;transition:stroke-opacity .4s}
+.ring .segtxt{font-family:var(--font-display);font-weight:800;font-size:13.5px;letter-spacing:.4px}
+.ring .cname{font-family:var(--font-display);font-weight:800;font-size:30px;fill:var(--ink)}
+.ring .csub{font-family:var(--font-body);font-weight:700;font-size:13px;fill:var(--muted)}
+.ring .ctime{font-family:var(--font-body);font-size:14px;fill:var(--muted);font-variant-numeric:tabular-nums}
+.ring .side-t{font-family:var(--font-display);font-weight:800;font-size:15px;fill:var(--ink)}
+.ring .side-s{font-family:var(--font-body);font-size:12px;fill:var(--muted)}
+.ring .arrow{stroke:var(--muted);stroke-width:2;fill:none}
+.ring .card{fill:var(--panel);stroke:var(--ink);stroke-width:1.8}
+.ring .brick{fill:var(--green);stroke:none}
+.ring .marker{fill:var(--panel);stroke:var(--ink);stroke-width:3}
+.ring .dailydot{fill:var(--ink)}
+.ring .dailytxt{font-family:var(--font-display);font-weight:800;font-size:13px;fill:var(--muted)}
+.ring .dailytxt.on{fill:var(--ink)}
+
+.side{display:grid;gap:20px}
+.side h2{font-weight:800;font-size:26px;margin-bottom:6px}
+.side .sub{color:var(--muted);margin-bottom:14px}
+.dod{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.dod li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:start;font-size:clamp(18px,1.5vw,21px);line-height:1.38}
+.dod li::before{content:"";width:26px;height:26px;border-radius:50%;border:3px solid var(--ink);margin-top:2px}
+.dod b{font-weight:800}
+.qa{margin:0;padding-left:24px;font-size:clamp(19px,1.7vw,23px);display:grid;gap:8px}
+.notice{border-radius:14px;background:var(--panel);box-shadow:0 0 0 2px var(--ink);overflow:hidden}
+.notice .nh{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--ink);color:var(--panel);font-weight:700;font-size:14px}
+.notice .nb{padding:16px 18px;display:grid;gap:10px;font-size:19px}
+.notice h3{font-size:clamp(23px,2.2vw,30px);font-weight:800}
+.notice ul{margin:0;padding-left:22px;display:grid;gap:4px}
+.notice .hint{font-size:15px;color:var(--muted)}
+.retro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.retro div{border-radius:10px;padding:14px;background:var(--soft);font-size:18px}
+.retro b{display:block;font-family:var(--font-display);font-weight:800;font-size:21px;margin-bottom:2px}
+.pts{width:100%;border-collapse:collapse}
+.pts td{padding:8px 4px;border-bottom:1px solid var(--line);font-size:17px}
+.pts td:last-child{text-align:right}
+.pts input{width:76px;padding:6px 8px;border:1.5px solid var(--line);border-radius:7px;background:var(--panel);text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.pts tr.total td{border-bottom:0;font-weight:800;font-size:20px;padding-top:12px}
+.pts .sum{font-variant-numeric:tabular-nums;font-size:26px;font-family:var(--font-body);font-weight:800}
+
+/* ---------- Reflexion ---------- */
+.bigq{font-family:var(--font-display);font-weight:800;font-size:clamp(34px,4.6vw,64px);line-height:1.05;letter-spacing:-.8px;max-width:20ch;margin-bottom:28px}
+.tracks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:640px){.tracks{grid-template-columns:minmax(0,1fr)}}
+.track{border-radius:10px;padding:14px;background:var(--soft);font-size:16px}
+.track b{display:block;font-family:var(--font-display);font-weight:800;font-size:20px;margin-bottom:4px}
+.towers{display:flex;gap:28px;align-items:flex-end;height:220px;margin-top:22px;padding:0 10px;border-bottom:6px solid var(--muted);border-radius:0 0 3px 3px}
+.tower{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px}
+.tower .v{font-family:var(--font-body);font-weight:800;font-size:24px;font-variant-numeric:tabular-nums}
+.tower .t{position:relative;width:100%;max-width:110px;min-height:6px;border-radius:5px 5px 0 0;background:var(--blue);
+  background-image:repeating-linear-gradient(to top,transparent 0 25px,rgb(0 0 0/.18) 25px 27px);transition:height .5s}
+.tower .t::before,.tower .t::after{content:"";position:absolute;top:-8px;width:22%;height:9px;border-radius:4px 4px 0 0;background:var(--blue)}
+.tower .t::before{left:16%}.tower .t::after{right:16%}
+.towerlabels{display:flex;gap:28px;padding:8px 10px 0}
+.towerlabels span{flex:1;text-align:center;font-weight:700;color:var(--muted)}
+.exit{display:grid;gap:12px;font-size:20px;margin:0;padding-left:24px}
+.stack{display:grid;gap:24px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="bar">
+      <a class="brand" href="#willkommen" aria-label="Zum Willkommens-Screen">
+        <svg width="40" height="30" viewBox="0 0 40 30" aria-hidden="true"><rect x="0" y="7" width="40" height="23" rx="3" fill="var(--red)"/><rect x="5" y="2" width="11" height="7" rx="2" fill="var(--red)"/><rect x="24" y="2" width="11" height="7" rx="2" fill="var(--red)"/></svg>
+        <div><b>Neustadt am Fluss</b><br><span>Lego4Scrum · Begleiter für die Lehrkraft</span></div>
+      </a>
+      <a class="running" id="runningPill" href="#teams"><span id="runLabel"></span><b id="runClock"></b></a>
+      <div class="tools">
+        <button class="tbtn" id="soundBtn" type="button" aria-pressed="true">Ton an</button>
+        <button class="tbtn" id="fsBtn" type="button">Vollbild</button>
+      </div>
+    </div>
+    <nav class="line" aria-label="Ablauf der Stunde">
+      <ol class="steps">
+        <li><a href="#willkommen"><span class="sname">Willkommen</span><span class="stime"></span></a></li>
+        <li><a href="#teams"><span class="sname">Teams</span><span class="stime">0–4</span></a></li>
+        <li><a href="#start"><span class="sname">Mail</span><span class="stime">4–9</span></a></li>
+        <li><a href="#kreislauf"><span class="sname">Kreislauf</span><span class="stime">9–16</span></a></li>
+        <li><a href="#backlog"><span class="sname">Backlog &amp; Schätzen</span><span class="stime">16–22</span></a></li>
+        <li><a href="#sprint-1"><span class="sname">Sprint 1</span><span class="stime">22–39</span></a></li>
+        <li><a href="#sprint-2"><span class="sname">Sprint 2</span><span class="stime">39–56</span></a></li>
+        <li><a href="#sprint-3"><span class="sname">Sprint 3</span><span class="stime">56–71</span></a></li>
+        <li><a href="#reflexion"><span class="sname">Reflexion</span><span class="stime">71–90</span></a></li>
+      </ol>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+<!-- WILLKOMMEN -->
+<section class="view" id="v-willkommen">
+  <div class="welcome">
+    <div class="wall" aria-hidden="true">
+      <div><span class="wb" style="--c:var(--red);animation-delay:.45s"></span></div>
+      <div><span class="wb" style="--c:var(--yellow);animation-delay:.25s"></span><span class="wb" style="--c:var(--blue);animation-delay:.3s"></span></div>
+      <div><span class="wb" style="--c:var(--green);animation-delay:.05s"></span><span class="wb" style="--c:var(--red);animation-delay:.1s"></span><span class="wb" style="--c:var(--yellow);animation-delay:.15s"></span></div>
+    </div>
+    <h1>Herzlich willkommen zu Lego Scrum</h1>
+    <p>Heute baut ihr gemeinsam eine Stadt – und erlebt dabei, wie agile Teams arbeiten.</p>
+    <a class="btn go" href="#teams">Los geht’s</a>
+  </div>
+</section>
+
+<!-- 1 TEAMS -->
+<section class="view" id="v-teams">
+  <div class="vhead">
+    <div class="badge">1</div>
+    <div><h1>Teams &amp; Rollen</h1><p class="lead">Bevor wir bauen: Teams bilden, Namen finden, Rollen verteilen.</p></div>
+    <div class="tchip" data-timer-host></div>
+  </div>
+  <div class="two">
+    <div class="sheet">
+      <ol class="todo">
+        <li><span>Findet euch in <b>Teams zu 3–4 Personen</b> zusammen und setzt euch an einen Tisch am Stadtplan.</span></li>
+        <li><span>Gebt eurem Team einen <b>Namen</b> – zum Beispiel „Flussufer-Crew“.</span></li>
+        <li><span>Jedes Team bestimmt <b>genau einen Scrum Master</b>. Diese Person nimmt sich die Rollenkarte und baut trotzdem mit.</span></li>
+        <li><span>Alle anderen sind das <b>Entwicklungsteam</b>. Die Bürgermeisterin ist der <b>Product Owner</b>.</span></li>
+      </ol>
+    </div>
+    <div class="sheet">
+      <h2>Unsere Teams</h2>
+      <div class="signs" id="teamNames" aria-label="Teamnamen eintragen"></div>
+      <div style="margin-top:18px"><button class="btn" id="resetNames" type="button">Alle Teamnamen löschen</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 MAIL -->
+<section class="view" id="v-start">
+  <div class="vhead" style="max-width:880px;margin-left:auto;margin-right:auto">
+    <div class="badge y">2</div>
+    <div><h1>Post vom Rathaus</h1><p class="lead">Die Bürgermeisterin hat einen Auftrag für euch.</p></div>
+  </div>
+  <article class="letter">
+    <div class="lhead">
+      <svg width="46" height="52" viewBox="0 0 46 52" aria-hidden="true"><path d="M23 2 L43 10 V26 C43 39 34 47 23 50 C12 47 3 39 3 26 V10 Z" fill="none" stroke="var(--ink)" stroke-width="3"/><rect x="13" y="22" width="20" height="16" fill="var(--blue)"/><rect x="13" y="17" width="5" height="6" fill="var(--blue)"/><rect x="20.5" y="17" width="5" height="6" fill="var(--blue)"/><rect x="28" y="17" width="5" height="6" fill="var(--blue)"/><rect x="20" y="30" width="6" height="8" fill="var(--panel)"/></svg>
+      <div><b>Stadt Neustadt am Fluss</b><span>Die Bürgermeisterin · Rathausplatz 1</span></div>
+    </div>
+    <div class="lmeta"><b>An</b><span>Baufirmen der Klasse 12</span><b>Betreff</b><span>Dringend: Neubaugebiet bis zum Einweihungsfest</span></div>
+    <div class="body">
+      <p>Liebe Baufirmen,</p>
+      <p>in <b>drei Wochen</b> feiern wir die Einweihung unseres neuen Stadtteils. Der Plan liegt bei Ihnen, das Land ist frei.</p>
+      <p>Was unsere Bürgerinnen und Bürger genau wollen, wissen wir noch nicht ganz. Der Stadtrat tagt jede Woche und ändert gern seine Meinung.</p>
+      <p>Deshalb möchte ich <b>nach jeder Woche etwas Fertiges sehen</b> – lieber wenig, das hält, als viel, das wackelt.</p>
+      <p class="sig">Ihre Bürgermeisterin</p>
+    </div>
+  </article>
+</section>
+
+<!-- 3 KREISLAUF -->
+<section class="view" id="v-kreislauf">
+  <div class="vhead">
+    <div class="badge b">3</div>
+    <div><h1>So arbeitet ein Scrum-Team</h1><p class="lead">Zieht jeden Begriff auf sein Feld – oder Stein antippen, dann Feld antippen.</p></div>
+    <div class="tchip" data-timer-host></div>
+  </div>
+  <div class="cyc">
+    <div class="sheet">
+      <div class="toolbar">
+        <span class="count" id="cycProgress">0 / 12 richtig</span>
+        <button class="btn" id="hintBtn" type="button" aria-pressed="true">Hinweise aus</button>
+        <button class="btn" id="solveBtn" type="button">Alle auflösen</button>
+        <button class="btn" id="resetBtn" type="button">Neu starten</button>
+      </div>
+      <div class="cyclebox"><div class="cycle" id="cycle">
+        <svg viewBox="0 0 1000 560" aria-hidden="true">
+          <defs><marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--muted)"/></marker></defs>
+          <g style="stroke:var(--muted)" stroke-width="2.5" fill="none">
+            <line x1="200" y1="255" x2="250" y2="255" marker-end="url(#ar)"/>
+            <line x1="435" y1="255" x2="485" y2="255" marker-end="url(#ar)"/>
+            <line x1="670" y1="255" x2="688" y2="255" marker-end="url(#ar)"/>
+            <ellipse cx="760" cy="255" rx="72" ry="165" stroke-dasharray="7 6"/>
+            <line x1="832" y1="255" x2="855" y2="255" marker-end="url(#ar)"/>
+            <line x1="925" y1="222" x2="925" y2="285" marker-end="url(#ar)"/>
+            <line x1="925" y1="372" x2="925" y2="415" marker-end="url(#ar)"/>
+            <path d="M860,470 C620,560 380,520 345,318" marker-end="url(#ar)"/>
+          </g>
+          <text x="560" y="535" text-anchor="middle" font-size="15" style="fill:var(--muted);font-family:var(--font-body);font-weight:600">nächster Sprint</text>
+          <text x="760" y="78" text-anchor="middle" font-size="19" style="fill:var(--ink);font-family:var(--font-display);font-weight:800">Sprint</text>
+          <text x="20" y="18" font-size="15" style="fill:var(--muted);font-family:var(--font-body);font-weight:700">Rollen</text>
+        </svg>
+      </div></div>
+      <div class="pool" id="pool" aria-label="Begriffe"></div>
+      <div class="legend">
+        <span><i style="background:var(--blue)"></i>Rolle</span><span><i style="background:var(--yellow)"></i>Artefakt</span><span><i style="background:var(--green)"></i>Event</span><span><i style="background:var(--red)"></i>Regel</span>
+      </div>
+    </div>
+    <div class="sheet explain" id="explain" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- 4 BACKLOG -->
+<section class="view" id="v-backlog">
+  <div class="vhead">
+    <div class="badge g">4</div>
+    <div><h1>Product Backlog &amp; Schätzen</h1><p class="lead">In der Mitte liegen alle Wünsche der Stadt. Ihr sucht aus und schätzt.</p></div>
+    <div class="tchip" data-timer-host></div>
+  </div>
+  <div class="two">
+    <div class="sheet">
+      <ol class="todo">
+        <li><span>In der Mitte liegt das <b>Product Backlog der Stadt</b>.</span></li>
+        <li><span>Holt euch <b>bis zu 6 Karten</b>, die ihr bauen wollt. Wo es in der Stadt steht, entscheidet ihr selbst.</span></li>
+        <li><span>Schätzt jede Karte am Tisch: alle zeigen <b>gleichzeitig</b> 1–5 Finger.</span></li>
+        <li><span>Weit auseinander? Kleinste und größte Zahl erklären kurz, dann einigt ihr euch.</span></li>
+      </ol>
+    </div>
+    <div class="sheet">
+      <h2>Schätzen wie T-Shirt-Größen</h2>
+      <div class="sizes" id="sizes"></div>
+      <p class="note">Punkte zählen erst, wenn die Bürgermeisterin abgenommen hat. Die Summe pro Sprint heißt <b>Velocity</b>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5–7 SPRINT -->
+<section class="view" id="v-sprint">
+  <div class="vhead">
+    <div class="badge k" id="spBadge">5</div>
+    <div><h1 id="spTitle">Sprint 1</h1><p class="lead" id="spWeek"></p></div>
+  </div>
+  <div class="phases" id="phases"></div>
+  <div class="sprintgrid">
+    <div>
+      <div class="stage" id="stage">
+        <div class="studs-top" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="label" id="stLabel">Planning</div>
+        <div class="clock" id="stClock" aria-live="off">3:00</div>
+        <div class="what" id="stWhat"></div>
+        <div class="studrow" id="studs" aria-hidden="true"></div>
+      </div>
+      <div class="daily" id="daily">
+        <div class="h"><h3>Daily Scrum – alle aufstehen!</h3><button class="btn" id="dailyClose" type="button">Fertig</button></div>
+        <ol><li>Was habe ich fertig?</li><li>Was mache ich als Nächstes?</li><li>Was hält mich auf?</li></ol>
+        <p class="s">1 Minute. Der Scrum Master leitet.</p>
+      </div>
+      <div class="controls">
+        <button class="btn go" id="playBtn" type="button">Start</button>
+        <button class="btn" id="nextBtn" type="button">Nächste Phase</button>
+        <button class="btn" id="minusBtn" type="button">− 1 min</button>
+        <button class="btn" id="plusBtn" type="button">+ 1 min</button>
+        <button class="btn" id="restartBtn" type="button">Phase neu</button>
+      </div>
+      <p class="muted" style="font-size:13px;margin-top:8px">Tastatur: Leertaste startet oder pausiert, Pfeiltasten wechseln die Phase.</p>
+      <div class="ring sheet"><svg viewBox="0 0 580 250" role="img" aria-label="Scrum-Kreislauf mit der aktuellen Phase" id="mcSvg"></svg></div>
+    </div>
+    <div class="side" id="side"></div>
+  </div>
+</section>
+
+<!-- 8 REFLEXION -->
+<section class="view" id="v-reflexion">
+  <div class="vhead">
+    <div class="badge">8</div>
+    <div><h1>Reflexion</h1><p class="lead">Sicherung, Velocity der Stadt und Exit-Zettel.</p></div>
+    <div class="tchip" data-timer-host></div>
+  </div>
+  <p class="bigq">Was war heute anders als „einfach Häuser bauen“?</p>
+  <div class="two">
+    <div class="stack">
+      <div class="sheet">
+        <h2>Velocity der Stadt</h2>
+        <p class="muted">Abgenommene Punkte aller Teams pro Sprint. Kein Team gewinnt – alle bauen an derselben Stadt.</p>
+        <div class="towers" id="cityBars"></div>
+        <div class="towerlabels"><span>Sprint 1</span><span>Sprint 2</span><span>Sprint 3</span></div>
+      </div>
+    </div>
+    <div class="sheet">
+      <h2>Exit-Zettel</h2>
+      <ul class="exit">
+        <li>Am schwierigsten war für mich …</li>
+        <li>Das nehme ich mit für ein echtes IT-Projekt …</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</div>
+</main>
+
+<template id="miniTpl">
+  <div class="clock">0:00</div>
+  <div class="meta">
+    <span class="ph mini-ph"></span>
+    <div class="row">
+      <button class="btn go mini-play" type="button">Start</button>
+      <button class="btn mini-next" type="button">Weiter</button>
+      <button class="btn mini-reset" type="button">Neu</button>
+    </div>
+  </div>
+</template>
+
+<script>
+(function(){
+"use strict";
+/* ---------------- Daten ---------------- */
+const TERMS = [
+ {id:"po", name:"Product Owner", type:"Rolle", def:"Weiß, was die Kunden wollen. Entscheidet im Review, ob etwas fertig ist.", today:"Die Bürgermeisterin", hint:"Kennt die Wünsche"},
+ {id:"sm", name:"Scrum Master", type:"Rolle", def:"Achtet auf Zeit und Regeln. Leitet Daily und Retro, hilft, wenn etwas hakt. Verteilt keine Aufgaben.", today:"Die Person mit der Rollenkarte", hint:"Zeit & Regeln"},
+ {id:"dev", name:"Entwicklungsteam", type:"Rolle", def:"Schätzt, plant und baut. Entscheidet selbst, wer was macht.", today:"Ihr alle beim Bauen", hint:"Baut & plant selbst"},
+ {id:"pb", name:"Product Backlog", type:"Artefakt", def:"Liste aller Wünsche an das Produkt. Kann sich jederzeit ändern.", today:"Der Kartenstapel in der Mitte", hint:"Liste aller Wünsche"},
+ {id:"plan", name:"Sprint Planning", type:"Event", def:"Start des Sprints: Was schaffen wir in diesem Sprint?", today:"Die ersten 3 Minuten jedes Sprints", hint:"Was nehmen wir?"},
+ {id:"sb", name:"Sprint Backlog", type:"Artefakt", def:"Die Wünsche, die das Team in diesem Sprint schaffen will.", today:"Erste Spalte eures Boards", hint:"Liste für den Sprint"},
+ {id:"daily", name:"Daily Scrum", type:"Event", def:"Kurzes Treffen im Stehen, höchstens 15 Minuten: Was ist fertig? Was kommt? Was hakt?", today:"1 Minute mitten im Bauen", hint:"kurz, im Stehen"},
+ {id:"inc", name:"Increment", type:"Artefakt", def:"Das fertige, nutzbare Ergebnis am Ende eines Sprints.", today:"Abgenommene Gebäude in der Stadt", hint:"Das fertige Ergebnis"},
+ {id:"rev", name:"Sprint Review", type:"Event", def:"Das Team zeigt das Ergebnis, der Product Owner nimmt ab oder nicht. Danach wird das Backlog angepasst.", today:"Abnahme in der Übergabe-Area", hint:"Zeigen & abnehmen"},
+ {id:"retro", name:"Retrospektive", type:"Event", def:"Das Team schaut auf seine Zusammenarbeit: Was behalten wir? Was ändern wir?", today:"Behalten / ändern auf dem Board", hint:"Wie arbeiten wir?"},
+ {id:"us", name:"User Story", type:"Artefakt", def:"Ein Wunsch aus Sicht eines Nutzers: „Als … möchte ich …, damit …“ – mit Akzeptanzkriterien.", today:"Eine Karte aus dem Backlog", hint:"Ein einzelner Wunsch"},
+ {id:"dod", name:"Definition of Done", type:"Regel", def:"Gemeinsame Regel, wann etwas wirklich fertig ist. Gilt für alle Stories.", today:"Das Plakat an der Übergabe-Area", hint:"Wann ist es fertig?"},
+];
+const SLOTS = { // x,y,w,h im 1000×560-Raster
+ po:[20,30,180,90], sm:[255,30,180,90], dev:[490,30,180,90],
+ pb:[20,200,180,110], plan:[255,200,180,110], sb:[490,200,180,110],
+ daily:[700,215,120,80], inc:[860,140,130,80], rev:[860,290,130,80], retro:[860,420,130,80],
+ us:[20,330,180,60], dod:[20,410,180,60]
+};
+const TYPECOL = {Rolle:"var(--blue)", Artefakt:"var(--yellow)", Event:"var(--green)", Regel:"var(--red)"};
+const SIZES = [["XS",1,1,"ganz schnell, ein paar Steine"],["S",2,2,"klein, kurz überlegen"],["M",3,3,"normal, ein paar Minuten"],["L",4,4,"groß, mehrere Hände"],["XL",5,6,"sehr groß – passt das in einen Sprint?"]];
+
+const DOD = [
+ "<b>alle Akzeptanzkriterien</b> der Story erfüllt sind.",
+ "es <b>stabil</b> ist: Die Bürgermeisterin hebt es mit einer Hand hoch – nichts fällt ab.",
+ "die <b>Story-Karte</b> mit Schätzung daneben liegt.",
+ "es <b>im Review</b> in der Übergabe-Area <b>abgenommen</b> wurde."
+];
+const TEAMS = ["Team 1","Team 2","Team 3","Team 4","Team 5"];
+
+const PHASE_STYLE = {
+ Planning:{c:"var(--blue)", yel:false}, Bauen:{c:"var(--yellow)", yel:true},
+ Review:{c:"var(--green)", yel:false}, Retro:{c:"var(--red)", yel:false}
+};
+const SPRINTS = {
+ 1:{week:"Woche 1 von 3 bis zum Einweihungsfest", phases:[
+   {name:"Planning", min:3, what:"Welche Karten schafft ihr in 8 Minuten? Legt sie ins Sprint Backlog."},
+   {name:"Bauen", min:8, what:"Baut eure Karten. Nach 4 Minuten: Daily im Stehen.", daily:true},
+   {name:"Review", min:4, what:"Fertige Gebäude mit Story-Karte in die Übergabe-Area. Die Bürgermeisterin nimmt ab."},
+   {name:"Retro", min:2, what:"Ein Satz pro Team: Was behalten wir? Was ändern wir?"}]},
+ 2:{week:"Woche 2 von 3 – der Stadtrat hat getagt", phases:[
+   {name:"Planning", min:3, what:"Lest die Nachricht vom Stadtrat. Was müsst ihr umbauen? Was schafft ihr trotzdem?"},
+   {name:"Bauen", min:8, what:"Baut und baut um. Nach 4 Minuten: Daily im Stehen.", daily:true},
+   {name:"Review", min:4, what:"Übergabe-Area: Jetzt wird auch die Wärmepumpe geprüft."},
+   {name:"Retro", min:2, what:"Was hat die Änderung mit euch gemacht? Behalten / ändern."}]},
+ 3:{week:"Woche 3 von 3 – Einweihungsfest", phases:[
+   {name:"Planning", min:2, what:"Je eine Person pro Team: 1 Minute Absprache am Plan zu den Haltestellen. Dann Planning im Team."},
+   {name:"Bauen", min:8, what:"Letzter Sprint! Nach 4 Minuten: Daily im Stehen.", daily:true},
+   {name:"Review", min:3, what:"Einweihungsfest: Abnahme, dann Foto der ganzen Stadt."},
+   {name:"Retro", min:2, what:"Was hat in drei Sprints am besten funktioniert?"}]}
+};
+const PLANS = {
+ start:[{name:"Mail lesen", min:5}],
+ kreislauf:[{name:"Scrum-Kreislauf", min:7}],
+ teams:[{name:"Teams & Rollen", min:4}],
+ backlog:[{name:"Backlog & Schätzen", min:6}],
+ reflexion:[{name:"Sicherung", min:14},{name:"Exit", min:5}],
+};
+const VIEWNAMES = {willkommen:"Willkommen", teams:"Teams", start:"Mail", kreislauf:"Kreislauf", backlog:"Backlog & Schätzen", "sprint-1":"Sprint 1","sprint-2":"Sprint 2","sprint-3":"Sprint 3", reflexion:"Reflexion"};
+
+/* ---------------- Speicher (nur dieser Browser) ---------------- */
+function load(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
+function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+let points = load("neustadt.points", {});
+let names = load("neustadt.teamnames.v2", {});
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function teamLabel(t){ const n = (names[t]||"").trim(); return n ? esc(n) : t; }
+let lastSide = "", lastMc = "";
+
+/* Ortsschilder */
+document.getElementById("teamNames").innerHTML = TEAMS.map((t,i)=>`<div class="sign">
+  <div class="plate"><div class="frame"><span class="kreis">${t}</span><input id="tn-${i}" data-name="${t}" maxlength="22" placeholder="Teamname" aria-label="Name von ${t}" value="${esc(names[t]||"")}" autocomplete="off"><span class="kreis">Neustadt am Fluss</span></div></div>
+  <div class="posts" aria-hidden="true"><i></i><i></i></div></div>`).join("");
+document.addEventListener("input", e=>{
+  const t = e.target.dataset && e.target.dataset.name; if(!t) return;
+  names[t] = e.target.value; save("neustadt.teamnames.v2", names); lastSide = "";
+});
+(function(){
+  const b = document.getElementById("resetNames"); let armed = false, timer = null;
+  b.addEventListener("click", ()=>{
+    if(!armed){ armed = true; b.textContent = "Wirklich alle löschen? Nochmal klicken"; timer = setTimeout(()=>{ armed=false; b.textContent = "Alle Teamnamen löschen"; }, 4000); return; }
+    clearTimeout(timer); armed = false;
+    names = {}; save("neustadt.teamnames.v2", names); lastSide = "";
+    document.querySelectorAll("#teamNames input").forEach(i=>{ i.value = ""; });
+    b.textContent = "Teamnamen gelöscht"; setTimeout(()=>{ b.textContent = "Alle Teamnamen löschen"; }, 2500);
+  });
+})();
+
+/* T-Shirt-Größen als Steine */
+function brickSVG(n){
+  const u = 22, w = n*u, h = 30, pad = 2;
+  let s = `<svg viewBox="0 0 ${w+pad*2} ${h+10}" width="${(w+pad*2)*1.15}" aria-hidden="true">`;
+  for(let i=0;i<n;i++) s += `<rect x="${pad+i*u+5}" y="1" width="12" height="8" rx="2" style="fill:var(--yellow)"/>`;
+  s += `<rect x="${pad}" y="8" width="${w}" height="${h}" rx="3" style="fill:var(--yellow)"/><rect x="${pad}" y="${8+h-5}" width="${w}" height="5" rx="2" style="fill:rgb(0 0 0/.15)"/></svg>`;
+  return s;
+}
+document.getElementById("sizes").innerHTML = SIZES.map(([l,p,n,d])=>`<div class="size">${brickSVG(n)}<b>${l}</b><span class="pts">${p} ${p===1?"Punkt":"Punkte"}</span><span class="d">${d}</span></div>`).join("");
+
+/* ---------------- Ton & Vollbild ---------------- */
+let soundOn = true, actx = null;
+function chime(){
+  if(!soundOn) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const t = actx.currentTime;
+    [660,880,1100].forEach((f,i)=>{
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.frequency.value = f; o.type = "sine";
+      g.gain.setValueAtTime(0.0001, t+i*0.18); g.gain.exponentialRampToValueAtTime(0.35, t+i*0.18+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t+i*0.18+0.5);
+      o.connect(g).connect(actx.destination); o.start(t+i*0.18); o.stop(t+i*0.18+0.55);
+    });
+  }catch(e){}
+}
+document.getElementById("soundBtn").addEventListener("click", e=>{
+  soundOn = !soundOn; e.currentTarget.textContent = soundOn ? "Ton an" : "Ton aus";
+  e.currentTarget.setAttribute("aria-pressed", String(soundOn));
+  if(soundOn){ try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); }catch(_){} }
+});
+document.getElementById("fsBtn").addEventListener("click", ()=>{
+  try{ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(()=>{}); }catch(e){}
+});
+
+/* ---------------- Timer-Engine ---------------- */
+const T = { ctx:null, phases:[], idx:0, remain:0, running:false, endAt:0, over:false, dailyShown:false };
+let wake = null;
+async function keepAwake(){ try{ if(navigator.wakeLock && !wake){ wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release",()=>{wake=null;}); } }catch(e){} }
+function setPlan(ctx, phases, idx){
+  T.ctx = ctx; T.phases = phases; T.idx = idx||0; T.remain = phases[T.idx].min*60; T.running=false; T.over=false; T.dailyShown=false;
+  render();
+}
+function play(){
+  if(T.running){ T.remain = Math.max(0, Math.round((T.endAt-Date.now())/1000)); T.running=false; }
+  else { T.endAt = Date.now() + T.remain*1000; T.running = true; keepAwake(); try{ actx = actx || (soundOn ? new (window.AudioContext||window.webkitAudioContext)() : null); }catch(e){} }
+  render();
+}
+function goPhase(i){
+  if(i<0 || i>=T.phases.length) return;
+  T.idx = i; T.remain = T.phases[i].min*60; T.over=false; T.dailyShown=false;
+  if(T.running) T.endAt = Date.now() + T.remain*1000;
+  render();
+}
+function adjust(sec){
+  if(T.running){ T.endAt += sec*1000; }
+  else T.remain = Math.max(0, T.remain + sec);
+  T.over = false; render();
+}
+function current(){ return T.running ? Math.round((T.endAt-Date.now())/1000) : T.remain; }
+function fmt(s){ const neg = s<0; s=Math.abs(s); return (neg?"+":"") + Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); }
+
+setInterval(()=>{
+  if(!T.running) return;
+  const s = current();
+  if(s<=0 && !T.over){ T.over = true; chime(); }
+  const ph = T.phases[T.idx];
+  if(ph && ph.daily && !T.dailyShown && s <= ph.min*30 && s > 0){ T.dailyShown = true; showDaily(true); chime(); }
+  render();
+}, 250);
+
+/* ---------------- Ansichten ---------------- */
+const views = ["willkommen","teams","start","kreislauf","backlog","sprint-1","sprint-2","sprint-3","reflexion"];
+let view = "willkommen";
+function route(){
+  let h = (location.hash||"").replace("#","");
+  if(!views.includes(h)) h = "willkommen";
+  view = h;
+  const pos = views.indexOf(h);
+  document.querySelectorAll(".steps a").forEach(a=>{
+    const vi = views.indexOf(a.getAttribute("href").slice(1));
+    a.setAttribute("aria-current", vi===pos ? "page" : "false");
+    a.classList.toggle("past", vi<pos);
+  });
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  const sprint = h.startsWith("sprint-") ? +h.split("-")[1] : 0;
+  document.getElementById(sprint ? "v-sprint" : "v-"+h).classList.add("active");
+  if(T.ctx !== h && !T.running && (sprint || PLANS[h])) setPlan(h, sprint ? SPRINTS[sprint].phases : PLANS[h], 0);
+  if(sprint) buildSprint(sprint);
+  if(h==="reflexion") drawCityBars();
+  render();
+  const act = document.querySelector('.steps a[aria-current="page"]'); if(act) act.scrollIntoView({block:"nearest",inline:"nearest"});
+}
+window.addEventListener("hashchange", route);
+
+document.querySelectorAll("[data-timer-host]").forEach(host=>{
+  host.appendChild(document.getElementById("miniTpl").content.cloneNode(true));
+  host.querySelector(".mini-play").addEventListener("click", ()=>{ claim(); play(); });
+  host.querySelector(".mini-next").addEventListener("click", ()=>{ claim(); goPhase(T.idx+1); });
+  host.querySelector(".mini-reset").addEventListener("click", ()=>{ T.running=false; setPlan(view, planFor(view), T.ctx===view?T.idx:0); });
+});
+function planFor(v){ return v.startsWith("sprint-") ? SPRINTS[+v.split("-")[1]].phases : PLANS[v]; }
+function claim(){ if(T.ctx !== view){ T.running=false; setPlan(view, planFor(view), 0); } }
+
+/* ---------------- Sprint-Ansicht ---------------- */
+let builtSprint = 0;
+function buildSprint(n){
+  const sp = SPRINTS[n];
+  document.getElementById("spTitle").textContent = n===3 ? "Sprint 3 – Einweihungsfest" : "Sprint " + n;
+  document.getElementById("spBadge").textContent = String(4+n);
+  document.getElementById("spWeek").textContent = sp.week;
+  const ph = document.getElementById("phases");
+  ph.innerHTML = "";
+  sp.phases.forEach((p,i)=>{
+    const b = document.createElement("button"); b.type="button"; b.className="phase" + (PHASE_STYLE[p.name].yel ? " yel" : "");
+    b.style.setProperty("--pc", PHASE_STYLE[p.name].c);
+    b.innerHTML = `<span class="n">${p.name}</span><span class="m">${p.min} min</span>`;
+    b.addEventListener("click", ()=>{ claim(); goPhase(i); });
+    ph.appendChild(b);
+  });
+  builtSprint = n; lastSide = ""; buildMini(n);
+}
+const SEAL = `<svg width="22" height="24" viewBox="0 0 46 52" aria-hidden="true"><path d="M23 2 L43 10 V26 C43 39 34 47 23 50 C12 47 3 39 3 26 V10 Z" fill="none" stroke="currentColor" stroke-width="4"/><rect x="13" y="20" width="20" height="18" fill="currentColor"/></svg>`;
+function sideHTML(n, phName){
+  const ev2 = `<article class="notice"><div class="nh">${SEAL}Stadtrat Neustadt · Beschluss für Sprint 2</div><div class="nb">
+    <h3>Jedes Haus braucht eine Wärmepumpe!</h3>
+    <p>Neustadt wird klimafreundlich. Ab sofort steht vor jedem Gebäude eine <b>Wärmepumpe</b>: ein kleiner quadratischer Block, direkt vor dem Haus. Das gilt auch für Gebäude, die schon fertig sind.</p>
+    <p class="hint">Bäume, Zäune, Ampeln, Laternen und Bänke brauchen keine.</p></div></article>`;
+  const ev3 = `<article class="notice"><div class="nh">${SEAL}Alle Teams zusammen · Sprint 3</div><div class="nb">
+    <h3>Die Bushaltestellen</h3>
+    <p>Als Pendlerin möchte ich an beiden <b>H</b> ein Wartehäuschen, damit ich im Trockenen auf den Bus warte.</p>
+    <ul><li>an jedem H ein Häuschen: 2 Säulen und ein Dach</li><li>beide sehen <b>gleich</b> aus</li></ul>
+    <p><b>Absprache, 1 Minute am Plan:</b> eine Person pro Team. Wer baut was? Wie sieht es aus?</p></div></article>`;
+  const dod = `<div class="sheet"><h2>Definition of Done</h2><p class="sub">Ein Gebäude ist erst fertig, wenn …</p><ul class="dod">${DOD.map(d=>`<li><span>${d}</span></li>`).join("")}</ul></div>`;
+  if(phName==="Planning"){
+    const q = `<div class="sheet"><h2>Fragen fürs Planning</h2><ol class="qa"><li>Welche Karten schafft ihr in 8 Minuten?</li><li>Passt die Summe zu eurem letzten Sprint?</li><li>Wer fängt womit an?</li></ol></div>`;
+    return (n===2 ? ev2 : n===3 ? ev3 : "") + q;
+  }
+  if(phName==="Bauen") return (n===2 ? ev2 + dod : dod + (n===3 ? `<p class="note">Nicht vergessen: zwei gleiche Wartehäuschen an den H.</p>` : ""));
+  if(phName==="Review") return dod + pointsHTML(n);
+  return `<div class="sheet"><h2>Retro – ein Satz pro Team</h2><div class="retro">
+    <div><b>Behalten</b>Was hat gut geklappt?</div><div><b>Ändern</b>Was machen wir im nächsten Sprint anders?</div></div>
+    <p class="muted" style="margin-top:12px">Der Scrum Master schreibt es aufs Board.</p></div>` + pointsHTML(n, true);
+}
+function pointsHTML(n, compact){
+  const rows = TEAMS.concat(n===3 ? ["Haltestellen (alle)"] : []).map(t=>{
+    const k = "s"+n+"|"+t, v = points[k] ?? "";
+    return `<tr><td>${teamLabel(t)}</td><td><input type="number" min="0" max="99" inputmode="numeric" id="pt-${n}-${t.replace(/\W/g,"")}" data-k="${k}" value="${v}" aria-label="Punkte ${t} Sprint ${n}"></td></tr>`;
+  }).join("");
+  return `<div class="sheet"><h2>Abgenommene Punkte</h2><p class="sub">${compact?"Noch nachtragen, falls etwas fehlt.":"Sprint "+n+" – nach jeder Abnahme eintragen."}</p>
+   <table class="pts">${rows}<tr class="total"><td>Neustadt gesamt</td><td class="sum" id="sum-${n}">${sprintSum(n)}</td></tr></table></div>`;
+}
+function sprintSum(n){ return Object.entries(points).filter(([k])=>k.startsWith("s"+n+"|")).reduce((a,[,v])=>a+(+v||0),0); }
+document.addEventListener("input", e=>{
+  const k = e.target.dataset && e.target.dataset.k; if(!k) return;
+  const v = e.target.value === "" ? undefined : Math.max(0, +e.target.value);
+  if(v===undefined) delete points[k]; else points[k]=v;
+  save("neustadt.points", points);
+  const n = k[1]; const s = document.getElementById("sum-"+n); if(s) s.textContent = sprintSum(n);
+});
+function drawCityBars(){
+  const vals = [1,2,3].map(sprintSum), max = Math.max(12, ...vals);
+  document.getElementById("cityBars").innerHTML = vals.map(v=>`<div class="tower"><span class="v">${v}</span><span class="t" style="height:${Math.max(3,(v/max)*78)}%"></span></div>`).join("");
+}
+
+/* Daily */
+function showDaily(on){ document.getElementById("daily").classList.toggle("on", on); lastMc = ""; }
+document.getElementById("dailyClose").addEventListener("click", ()=>showDaily(false));
+
+/* Mini-Kreislauf: Ring aus den vier Phasen, Länge nach Minuten */
+const MC = {cx:290, cy:125, r:84, start:270};
+function mcPt(a, rad){ const t = a*Math.PI/180; return [MC.cx + rad*Math.sin(t), MC.cy - rad*Math.cos(t)]; }
+function mcArc(a0, a1, rad, rev){
+  const [x0,y0] = mcPt(a0,rad), [x1,y1] = mcPt(a1,rad), large = (a1-a0) > 180 ? 1 : 0;
+  return rev ? `M${x1.toFixed(1)},${y1.toFixed(1)} A${rad},${rad} 0 ${large} 0 ${x0.toFixed(1)},${y0.toFixed(1)}`
+             : `M${x0.toFixed(1)},${y0.toFixed(1)} A${rad},${rad} 0 ${large} 1 ${x1.toFixed(1)},${y1.toFixed(1)}`;
+}
+let mcBuilt = 0, mcSpans = [];
+function buildMini(n){
+  const phases = SPRINTS[n].phases, total = phases.reduce((a,p)=>a+p.min,0);
+  let a = MC.start, svg = `<defs><marker id="mcar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill:var(--muted)"/></marker></defs>`;
+  mcSpans = [];
+  phases.forEach((p,i)=>{
+    const span = p.min/total*360, a0 = a + 1.6, a1 = a + span - 1.6;
+    const mid = ((a0+a1)/2) % 360, bottom = Math.cos(mid*Math.PI/180) < 0;
+    mcSpans.push([a, a+span]);
+    svg += `<path class="seg" id="mcseg${i}" d="${mcArc(a0,a1,MC.r)}" style="stroke:${PHASE_STYLE[p.name].c}"/>`;
+    svg += `<path id="mctp${i}" d="${mcArc(a0,a1,MC.r,bottom)}" fill="none"/>`;
+    svg += `<text class="segtxt" id="mctx${i}" dy="4.8"><textPath href="#mctp${i}" startOffset="50%" text-anchor="middle">${p.name}</textPath></text>`;
+    a += span;
+  });
+  const bi = phases.findIndex(p=>p.name==="Bauen"), [b0,b1] = mcSpans[bi], dm = (b0+b1)/2;
+  const [dx,dy] = mcPt(dm, MC.r+20), [lx,ly] = mcPt(dm, MC.r+30);
+  svg += `<circle class="dailydot" cx="${dx.toFixed(1)}" cy="${dy.toFixed(1)}" r="4"/>`;
+  svg += `<text class="dailytxt" id="mcdaily" x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}">Daily</text>`;
+  svg += `<text class="csub" x="${MC.cx}" y="${MC.cy-22}" text-anchor="middle">Sprint ${n}</text>`;
+  svg += `<text class="cname" id="mcname" x="${MC.cx}" y="${MC.cy+11}" text-anchor="middle"></text>`;
+  svg += `<text class="ctime" id="mctime" x="${MC.cx}" y="${MC.cy+33}" text-anchor="middle"></text>`;
+  svg += `<rect class="card" x="40" y="98" width="88" height="56" rx="6"/><rect class="card" x="34" y="104" width="88" height="56" rx="6"/><rect class="card" x="28" y="110" width="88" height="56" rx="6"/>`;
+  svg += `<text class="side-t" x="72" y="134" text-anchor="middle">Product</text><text class="side-t" x="72" y="152" text-anchor="middle">Backlog</text>`;
+  svg += `<text class="side-s" x="72" y="186" text-anchor="middle">Kartenstapel</text>`;
+  svg += `<line class="arrow" x1="136" y1="132" x2="186" y2="128" marker-end="url(#mcar)"/>`;
+  const [ix,iy] = mcPt(115, MC.r+18);
+  svg += `<line class="arrow" x1="${ix.toFixed(1)}" y1="${iy.toFixed(1)}" x2="452" y2="176" marker-end="url(#mcar)"/>`;
+  svg += `<rect class="brick" x="458" y="160" width="96" height="40" rx="5"/>`;
+  [482,506,530].forEach(x=>{ svg += `<rect class="brick" x="${x-9}" y="151" width="18" height="11" rx="3"/>`; });
+  svg += `<text class="side-t" x="506" y="222" text-anchor="middle">Increment</text>`;
+  svg += `<text class="side-s" x="506" y="239" text-anchor="middle">fertige Gebäude</text>`;
+  svg += `<circle class="marker" id="mcmark" r="8"/>`;
+  document.getElementById("mcSvg").innerHTML = svg;
+  mcBuilt = n; lastMc = "";
+}
+function renderMini(sec){
+  if(!mcBuilt) return;
+  const phases = SPRINTS[mcBuilt].phases, idx = T.idx, ph = phases[idx];
+  const daily = document.getElementById("daily").classList.contains("on");
+  const key = idx + "|" + daily;
+  if(key !== lastMc){
+    lastMc = key;
+    phases.forEach((p,i)=>{
+      const seg = document.getElementById("mcseg"+i), tx = document.getElementById("mctx"+i);
+      seg.style.strokeOpacity = i===idx ? 1 : i<idx ? .5 : .2;
+      tx.style.fill = i===idx ? (PHASE_STYLE[p.name].yel ? "var(--on-yellow)" : "#fff") : "var(--ink)";
+      tx.style.opacity = i===idx ? 1 : .75;
+    });
+    document.getElementById("mcname").textContent = daily ? "Daily" : ph.name;
+    document.getElementById("mcdaily").classList.toggle("on", daily);
+  }
+  const done = Math.min(1, Math.max(0, (ph.min*60 - sec)/(ph.min*60)));
+  const [a0,a1] = mcSpans[idx], [mx,my] = mcPt(a0 + (a1-a0)*done, MC.r);
+  const m = document.getElementById("mcmark"); m.setAttribute("cx", mx.toFixed(1)); m.setAttribute("cy", my.toFixed(1));
+  document.getElementById("mctime").textContent = sec > 0 ? "noch " + fmt(sec) : "Zeit ist um";
+}
+
+/* Sprint-Bedienung */
+document.getElementById("playBtn").addEventListener("click", ()=>{ claim(); play(); });
+document.getElementById("nextBtn").addEventListener("click", ()=>{ claim(); showDaily(false); goPhase(T.idx+1); });
+document.getElementById("plusBtn").addEventListener("click", ()=>{ claim(); adjust(60); });
+document.getElementById("minusBtn").addEventListener("click", ()=>{ claim(); adjust(-60); });
+document.getElementById("restartBtn").addEventListener("click", ()=>{ claim(); goPhase(T.idx); });
+document.addEventListener("keydown", e=>{
+  if(e.target.matches("input,textarea")) return;
+  if(!view.startsWith("sprint-")) return;
+  if(e.code==="Space"){ e.preventDefault(); claim(); play(); }
+  if(e.key==="ArrowRight"){ claim(); showDaily(false); goPhase(T.idx+1); }
+  if(e.key==="ArrowLeft"){ claim(); goPhase(T.idx-1); }
+});
+
+/* ---------------- Rendern ---------------- */
+function render(){
+  const s = current(); const ph = T.phases[T.idx];
+  const pill = document.getElementById("runningPill");
+  const elsewhere = T.running && T.ctx !== view;
+  pill.classList.toggle("on", elsewhere);
+  if(elsewhere){ pill.href = "#"+T.ctx; document.getElementById("runLabel").textContent = VIEWNAMES[T.ctx] + " · " + ph.name; document.getElementById("runClock").textContent = fmt(s); }
+
+  const mine = T.ctx === view;
+  document.querySelectorAll(".view.active [data-timer-host]").forEach(h=>{
+    const plan = mine ? T.phases : planFor(view);
+    const idx = mine ? T.idx : 0;
+    h.querySelector(".mini-ph").textContent = plan.length>1 ? plan.map((p,i)=>i===idx ? `${p.name} ${p.min} min` : p.name).join(" · ") : `${plan[idx].name} · ${plan[idx].min} min`;
+    const c = h.querySelector(".clock");
+    c.textContent = mine ? fmt(s) : fmt(plan[0].min*60);
+    c.classList.toggle("over", mine && s<=0);
+    h.querySelector(".mini-play").textContent = (mine && T.running) ? "Pause" : "Start";
+    h.querySelector(".mini-next").hidden = plan.length < 2;
+  });
+
+  if(view.startsWith("sprint-") && T.ctx===view){
+    const st = PHASE_STYLE[ph.name];
+    const stage = document.getElementById("stage");
+    stage.style.setProperty("--pc", st.c);
+    stage.className = "stage" + (st.yel ? " yel" : "") + (s<=0 ? " over" : "");
+    document.getElementById("stLabel").textContent = s<=0 ? ph.name + " – Zeit ist um" : ph.name;
+    document.getElementById("stClock").textContent = fmt(s);
+    document.getElementById("stWhat").textContent = ph.what;
+    const total = ph.min, left = Math.ceil(Math.max(0,s)/60);
+    const studs = document.getElementById("studs");
+    if(studs.childElementCount !== total) studs.innerHTML = "<i></i>".repeat(total);
+    [...studs.children].forEach((el,i)=>el.classList.toggle("full", i < total-left));
+    document.querySelectorAll("#phases .phase").forEach((b,i)=>{ b.classList.toggle("now", i===T.idx); b.classList.toggle("past", i<T.idx); });
+    document.getElementById("playBtn").textContent = T.running ? "Pause" : (s<=0 ? "Weiter" : "Start");
+    document.getElementById("nextBtn").disabled = T.idx >= T.phases.length-1;
+    renderMini(s);
+    const key = builtSprint+"|"+ph.name;
+    if(key !== lastSide){ document.getElementById("side").innerHTML = sideHTML(builtSprint, ph.name); lastSide = key; }
+  } else if(view.startsWith("sprint-")) {
+    const first = SPRINTS[builtSprint].phases[0];
+    const stage = document.getElementById("stage");
+    stage.style.setProperty("--pc", "var(--muted)"); stage.className = "stage";
+    document.getElementById("stLabel").textContent = first.name;
+    document.getElementById("stClock").textContent = fmt(first.min*60);
+    document.getElementById("stWhat").textContent = "Gerade läuft noch der Timer von " + VIEWNAMES[T.ctx] + ". „Start“ beendet ihn und startet diesen Sprint.";
+    document.getElementById("studs").innerHTML = "";
+    document.querySelectorAll("#phases .phase").forEach(b=>{ b.classList.remove("now","past"); });
+    document.getElementById("playBtn").textContent = "Start";
+    const key = builtSprint+"|preview";
+    if(key !== lastSide){ document.getElementById("side").innerHTML = sideHTML(builtSprint, "Planning"); lastSide = key; }
+  }
+}
+
+/* ---------------- Kreislauf ---------------- */
+const cycle = document.getElementById("cycle"), pool = document.getElementById("pool");
+let placed = new Set(), selected = null, hints = true;
+const EXPLAIN_EMPTY = `<h2>Begriffe einordnen</h2><p class="empty">Sobald ein Stein richtig liegt, steht hier, was er bedeutet – und wo er euch heute begegnet.</p>`;
+function buildCycle(){
+  cycle.querySelectorAll(".slot").forEach(s=>s.remove());
+  Object.entries(SLOTS).forEach(([id,[x,y,w,h]])=>{
+    const d = document.createElement("div"); d.className = "slot"; d.dataset.slot = id;
+    Object.assign(d.style,{left:x/10+"%", top:y/5.6+"%", width:w/10+"%", height:h/5.6+"%"});
+    d.tabIndex = 0;
+    cycle.appendChild(d);
+  });
+  pool.innerHTML = "";
+  shuffle(TERMS.slice()).forEach(t=>{
+    const c = document.createElement("button"); c.type="button"; c.className="chip" + (t.type==="Artefakt" ? " yel" : ""); c.dataset.term=t.id;
+    c.style.setProperty("--c", TYPECOL[t.type]); c.textContent = t.name; c.setAttribute("aria-pressed","false");
+    pool.appendChild(c);
+  });
+  placed = new Set(); selected = null; updateSlots(); progress();
+  document.getElementById("explain").innerHTML = EXPLAIN_EMPTY;
+}
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function updateSlots(){
+  cycle.querySelectorAll(".slot").forEach(s=>{
+    const id = s.dataset.slot, t = TERMS.find(x=>x.id===id);
+    if(placed.has(id)){ s.className = "slot done t-"+t.type; s.style.setProperty("--tc", TYPECOL[t.type]); s.innerHTML = `<span>${t.name}</span>`; s.setAttribute("aria-label", t.name); }
+    else { s.className = "slot"; s.textContent = hints ? t.hint : ""; s.setAttribute("aria-label", "Leeres Feld" + (hints? ": "+t.hint : "")); }
+  });
+}
+function progress(){ document.getElementById("cycProgress").textContent = placed.size + " / 12 richtig"; }
+function explain(id){
+  const t = TERMS.find(x=>x.id===id);
+  document.getElementById("explain").innerHTML = `<span class="tag" style="background:${TYPECOL[t.type]};${t.type==="Artefakt"?"color:var(--on-yellow)":""}">${t.type}</span>
+   <h2>${t.name}</h2><p>${t.def}</p><div class="today"><b>Heute bei uns:</b> ${t.today}</div>`;
+}
+function tryPlace(termId, slotEl){
+  if(!slotEl) return;
+  const sid = slotEl.dataset.slot;
+  if(placed.has(sid)) return;
+  if(sid === termId){
+    placed.add(sid);
+    const chip = pool.querySelector(`[data-term="${termId}"]`); if(chip) chip.remove();
+    selected = null; updateSlots(); progress(); explain(termId);
+  } else {
+    slotEl.classList.remove("wrong"); void slotEl.offsetWidth; slotEl.classList.add("wrong");
+  }
+}
+pool.addEventListener("click", e=>{
+  const c = e.target.closest(".chip"); if(!c || dragMoved) return;
+  pool.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed","false"));
+  if(selected === c.dataset.term){ selected = null; return; }
+  selected = c.dataset.term; c.setAttribute("aria-pressed","true");
+});
+cycle.addEventListener("click", e=>{
+  const s = e.target.closest(".slot"); if(!s) return;
+  if(placed.has(s.dataset.slot)){ explain(s.dataset.slot); return; }
+  if(selected) tryPlace(selected, s);
+});
+cycle.addEventListener("keydown", e=>{ if((e.key==="Enter"||e.key===" ") && e.target.classList.contains("slot")){ e.preventDefault(); e.target.click(); } });
+let ghost=null, dragTerm=null, dragMoved=false, startXY=null;
+pool.addEventListener("pointerdown", e=>{
+  const c = e.target.closest(".chip"); if(!c) return;
+  dragTerm = c.dataset.term; dragMoved=false; startXY=[e.clientX,e.clientY];
+  c.setPointerCapture(e.pointerId);
+});
+pool.addEventListener("pointermove", e=>{
+  if(!dragTerm) return;
+  if(!dragMoved && Math.hypot(e.clientX-startXY[0], e.clientY-startXY[1]) < 6) return;
+  if(!dragMoved){
+    dragMoved = true;
+    const src = pool.querySelector(`[data-term="${dragTerm}"]`);
+    ghost = src.cloneNode(true); ghost.classList.add("ghost"); document.body.appendChild(ghost);
+  }
+  ghost.style.left = (e.clientX - ghost.offsetWidth/2) + "px"; ghost.style.top = (e.clientY - ghost.offsetHeight/2) + "px";
+  cycle.querySelectorAll(".slot").forEach(s=>s.classList.remove("hot"));
+  const under = document.elementFromPoint(e.clientX, e.clientY); const s = under && under.closest(".slot");
+  if(s && !placed.has(s.dataset.slot)) s.classList.add("hot");
+});
+function endDrag(e){
+  if(!dragTerm) return;
+  if(dragMoved){
+    if(ghost){ ghost.remove(); ghost=null; }
+    cycle.querySelectorAll(".slot").forEach(s=>s.classList.remove("hot"));
+    const under = document.elementFromPoint(e.clientX, e.clientY);
+    tryPlace(dragTerm, under && under.closest(".slot"));
+    setTimeout(()=>{ dragMoved=false; }, 0);
+  }
+  dragTerm = null;
+}
+pool.addEventListener("pointerup", endDrag);
+pool.addEventListener("pointercancel", ()=>{ if(ghost){ghost.remove();ghost=null;} dragTerm=null; dragMoved=false; });
+document.getElementById("hintBtn").addEventListener("click", e=>{
+  hints = !hints; e.currentTarget.textContent = hints ? "Hinweise aus" : "Hinweise an";
+  e.currentTarget.setAttribute("aria-pressed", String(hints)); updateSlots();
+});
+document.getElementById("solveBtn").addEventListener("click", ()=>{ TERMS.forEach(t=>placed.add(t.id)); pool.innerHTML=""; updateSlots(); progress(); });
+document.getElementById("resetBtn").addEventListener("click", buildCycle);
+
+buildCycle();
+route();
+})();
+</script>

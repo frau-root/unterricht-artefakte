@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light only">
+<title>SoleStore Systemtest</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Rubik:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+/* VOICE: Arbeitsanweisung im IT-Team, kurz und freundlich
+   IDEA: zwei Werkzeuge nebeneinander – die chaotische Excel-Liste und der saubere Datenbank-Client
+   PICTURE: Excel-Fenster (grün, Raster A–F) gegen DB-Konsole (SQL, Monospace, PK/FK)
+   COLOUR and TYPE: SoleStore Ink/Orange für die Seite, Excel-Grün und DB-Blau nur in ihren Fenstern
+   LAYOUT: eine Spalte fürs Handy, Codewort oben und als feste Leiste unten */
+:root{color-scheme:light;--bg:#F3F0EA;--card:#fff;--sunk:#E9E5DD;--ink:#16181D;--mut:#5F636A;--line:#D6D1C7;--acc:#FF5A1F;--acc2:#B93A0B;
+ --good:#1D7A4B;--goodbg:#DDF2E5;--bad:#B42318;--badbg:#FBE3E0;--info:#FFF1D6;
+ --xl:#217346;--xlgrid:#D4D4D4;--xlhead:#EFEFEF;--db:#24364B;--dbbg:#F4F7FA;--dbline:#CBD5E1;--dbkey:#1F5FBF}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,Arial,sans-serif;overflow-x:clip;padding-bottom:76px}
+.wrap{max-width:760px;margin:0 auto;padding:12px 12px 24px;display:flex;flex-direction:column;gap:14px}
+h1,h3{font-family:Oswald,'Arial Narrow',sans-serif;text-transform:uppercase;line-height:1.05;margin:0}
+h1{font-size:26px}h3{font-size:18px;font-weight:500}
+p{margin:0}.mut{color:var(--mut);font-size:14px}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.step{font:500 13px Oswald,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.code{display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+.code .lab{font:500 12px Oswald,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.code .ls{display:flex;gap:6px}
+.code .g{display:flex;gap:2px}
+.code .l{width:24px;height:30px;display:grid;place-items:center;font:700 18px Oswald,sans-serif;background:var(--card);border:1.5px dashed var(--line);color:transparent;border-radius:4px}
+.code .l.on{background:var(--acc);border:1.5px solid var(--acc);color:#16181D}
+.merk{background:var(--card);border-radius:12px;padding:10px 12px;display:grid;gap:6px;border-left:5px solid var(--acc)}
+.merk b{font:500 14px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.slot{display:flex;gap:8px;font-size:14px;align-items:baseline}.slot i{font-style:normal;font-weight:700;color:var(--acc2)}
+.slot.empty{color:var(--mut)}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.tab{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:6px 2px;min-height:48px;font:500 14px/1.1 Oswald,sans-serif;text-transform:uppercase}
+.tab small{display:block;font:11px Rubik,sans-serif;text-transform:none;color:var(--mut)}
+.tab[aria-current=true]{background:var(--ink);color:#fff;border-color:var(--ink)}.tab[aria-current=true] small{color:#fff}
+.ok{color:var(--good);font-weight:700}
+.ticket{background:var(--card);border-radius:14px;display:flex;flex-direction:column}
+.sec{padding:14px;display:flex;flex-direction:column;gap:12px}
+.sec+.sec{border-top:2px dashed var(--line)}
+.order{font-size:19px;line-height:1.4;font-weight:500}.order b{color:var(--acc2)}
+.btn{border:2px solid var(--ink);background:var(--ink);color:#fff;font:500 16px Oswald,sans-serif;text-transform:uppercase;padding:9px 18px;border-radius:99px;min-height:44px}
+.btn.hot{background:var(--acc);border-color:var(--acc);color:#16181D}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.msg{padding:11px 13px;border-radius:10px;font-size:15px}
+.msg.bad{background:var(--badbg);border-left:5px solid var(--bad)}.msg.good{background:var(--goodbg);border-left:5px solid var(--good)}.msg.info{background:var(--info);border-left:5px solid var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:4px 10px;border-radius:99px;border:1.5px solid var(--good);color:var(--good);font-size:14px}
+.chip.lost{border-color:var(--bad);color:var(--bad);text-decoration:line-through;background:var(--badbg)}
+.quiz{display:grid;gap:8px}.quiz .q{font-weight:700}
+.opt{text-align:left;border:2px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;font-size:15px;min-height:44px}
+.opt.right{border-color:var(--good);background:var(--goodbg)}.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.name{display:grid;gap:4px;font-size:14px}
+.name input{font-size:16px;padding:8px;border:1.5px solid var(--line);border-radius:8px;min-height:44px}
+.award{display:flex;gap:4px}
+.award span{width:38px;height:46px;display:grid;place-items:center;background:var(--acc);color:#16181D;font:700 28px Oswald,sans-serif;border-radius:6px;animation:flip .5s both}
+@keyframes flip{from{transform:rotateX(90deg)}}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}.shake{animation:shake .3s}
+.big{display:flex;gap:3px;justify-content:center;flex-wrap:wrap}
+.big span{width:clamp(26px,8vw,56px);height:clamp(38px,11vw,72px);display:grid;place-items:center;font:700 clamp(22px,7vw,46px) Oswald,sans-serif;background:var(--sunk);color:transparent;border-radius:8px}
+.big span.on{background:var(--acc);color:#16181D}
+footer{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+footer button{background:none;border:0;text-decoration:underline;color:var(--mut);padding:0;min-height:44px}
+.dock{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.08);padding:8px 12px max(8px,env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:5}
+/* ---------- Excel ---------- */
+.xl{border:1px solid #B9B9B9;border-radius:6px;overflow:hidden;background:#fff;font-family:Calibri,Carlito,'Segoe UI',Arial,sans-serif}
+.xl-title{background:var(--xl);color:#fff;font-size:13px;padding:6px 10px;display:flex;justify-content:space-between;align-items:center}
+.xl-title b{font-weight:700}
+.xl-ribbon{background:#F3F3F3;border-bottom:1px solid #DADADA;font-size:12px;padding:4px 8px;display:flex;gap:12px;color:#444;flex-wrap:wrap;align-items:center;min-height:30px}
+.xl-ribbon .act{border:1px solid #B9B9B9;background:#fff;border-radius:3px;padding:6px 10px;font-size:13px;color:#222;min-height:36px}
+.xl-fx{display:flex;border-bottom:1px solid #DADADA;font-size:12.5px}
+.xl-fx .nm{width:52px;border-right:1px solid #DADADA;padding:3px 6px;color:#444;flex:none}
+.xl-fx .fx{width:26px;border-right:1px solid #DADADA;color:#888;font-style:italic;text-align:center;padding:3px 0;flex:none}
+.xl-fx .val{padding:3px 6px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+table.grid{border-collapse:collapse;width:100%;font-size:12.5px;line-height:1.25}
+@media(max-width:480px){table.grid{font-size:11.5px}}
+.grid th,.grid td{border:1px solid var(--xlgrid);padding:3px 4px;vertical-align:top;text-align:left}
+.grid thead th{background:var(--xlhead);color:#555;font-weight:400;text-align:center;font-size:12px}
+.grid th.rn,.grid td.rn{width:24px;background:var(--xlhead);color:#555;text-align:center;font-size:12px;padding:3px 0}
+.grid tr.hd td{font-weight:700}
+.grid td.num{text-align:right;white-space:nowrap}
+.grid td.tap{cursor:pointer}
+.grid td.sel{outline:2px solid var(--xl);outline-offset:-2px;background:#E2F0E8}
+.grid td.chg{background:#FFF2A8}
+.grid td.old{background:#FFC7CE;color:#9C0006}
+.grid tr.fake td:not(.rn){background:#FFC7CE;color:#9C0006}
+.grid tr.rsel td{background:#CDE6D8}
+.grid td.rn button{all:unset;display:block;width:100%;min-height:28px;cursor:pointer}
+.grid input{width:100%;border:0;border-bottom:1.5px dashed #C00000;font:inherit;padding:2px 0;background:#FFF8F8;min-height:28px}
+.grid input[readonly]{border:0;background:none}
+.xl-sheets{background:#F3F3F3;border-top:1px solid #DADADA;font-size:12px;display:flex;align-items:stretch}
+.xl-sheets span{padding:4px 12px;background:#fff;border-right:1px solid #DADADA;border-bottom:3px solid var(--xl);color:var(--xl);font-weight:700}
+.xl-sheets i{padding:4px 10px;color:#777;font-style:normal}
+.dlg{border:1px solid #9A9A9A;border-radius:6px;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.18);font-family:'Segoe UI',Arial,sans-serif;font-size:14px;overflow:hidden}
+.dlg .t{background:#fff;border-bottom:1px solid #E1E1E1;padding:6px 10px;font-size:12.5px;color:#333}
+.dlg .b{padding:12px;display:flex;gap:10px}.dlg .ic{flex:none;width:28px;height:28px;border-radius:50%;background:#F2C200;display:grid;place-items:center;font-weight:700}
+.dlg .f{padding:0 12px 12px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.dlg .f button{border:1px solid #ADADAD;background:#E1E1E1;border-radius:3px;padding:6px 14px;min-height:40px;font-size:14px}
+.dlg .f button.p{border-color:#0078D4;background:#0078D4;color:#fff}
+/* ---------- Datenbank ---------- */
+.dbw{border:1px solid var(--dbline);border-radius:8px;overflow:hidden;background:#fff;font-family:'JetBrains Mono',Consolas,monospace}
+.db-bar{background:var(--db);color:#E6EDF5;font-size:12px;padding:6px 10px;display:flex;justify-content:space-between;gap:8px}
+.db-bar b{color:#fff}
+.db-sql{background:var(--dbbg);border-bottom:1px solid var(--dbline);font-size:13px;padding:8px 10px;display:flex;gap:10px;align-items:flex-start;line-height:1.6}
+.db-sql .ln{color:#94A3B8;user-select:none}
+.db-sql code{font-family:inherit;overflow-wrap:anywhere;flex:1}
+.kw{color:var(--dbkey);font-weight:700}.str{color:#A3341F}.cm{color:#64748B}
+.db-sql select{font:inherit;font-size:13px;border:1.5px solid var(--dbkey);border-radius:4px;background:#fff;padding:2px 4px;min-height:32px;color:var(--dbkey);font-weight:700}
+.db-run{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid var(--dbline);background:var(--dbbg);font-family:Rubik,sans-serif;font-size:13px;color:var(--mut)}
+.db-run button{border:0;background:var(--dbkey);color:#fff;border-radius:4px;padding:8px 14px;font:700 13px 'JetBrains Mono',monospace;min-height:40px}
+table.res{border-collapse:collapse;width:100%;font-size:12.5px}
+.res th{background:#E8EEF4;text-align:left;padding:5px 6px;border-bottom:1px solid var(--dbline);font-weight:700;vertical-align:bottom}
+.res th small{display:block;font-weight:400;color:#64748B;font-size:10.5px}
+.res td{padding:5px 6px;border-bottom:1px solid #E5EAF0}
+@media(max-width:480px){table.res{font-size:10.5px}.res th,.res td{padding:4px 3px}.res th small{font-size:9.5px}}
+.res tr:nth-child(even) td{background:#F8FAFC}
+.res tr.new td{background:#DDF2E5}.res td.chg{background:#DDF2E5;font-weight:700}
+.k{display:inline-block;font-size:9.5px;font-weight:700;padding:0 4px;border-radius:3px;margin-right:3px;vertical-align:1px;font-family:Rubik,sans-serif}
+.k.pk{background:#F2C200;color:#3B2F00}.k.fk{background:#D6E4FF;color:#1F3F7A}
+.db-do{background:var(--dbbg);border-bottom:1px solid var(--dbline);font:14px/1.6 Rubik,sans-serif;padding:8px 10px;color:var(--ink)}
+.db-do select{font:inherit;font-size:14px;border:1.5px solid var(--dbkey);border-radius:4px;background:#fff;padding:2px 6px;min-height:36px;color:var(--dbkey);font-weight:700}
+details.pro{border-top:1px solid var(--dbline);background:#fff}
+details.pro summary{font:12px Rubik,sans-serif;color:#64748B;padding:8px 10px;cursor:pointer}
+details.pro .db-sql{border-top:1px solid var(--dbline);border-bottom:0}
+.xl-ribbon .act.off{opacity:.55}
+.db-foot{font-size:11.5px;color:#64748B;padding:5px 10px;background:#fff}
+.db-foot.err{color:var(--bad);background:var(--badbg)}
+.db-foot.okk{color:var(--good)}
+.hint{font-family:Rubik,sans-serif;font-size:13px;color:var(--mut);padding:6px 10px;background:#fff;border-bottom:1px solid #E5EAF0}
+.tool{display:flex;align-items:center;gap:8px;font:500 14px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.tool .dot{width:12px;height:12px;border-radius:3px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="dock" id="dock"></div>
+<script>
+{
+const NEWADR='Waldbahn 3, 80993 München';
+const OLD=[
+ {nr:1007,kunde:'Lena Huber',adr:'Forstweg 1, 80992 München',schuh:'Samba',marke:'Adidas',preis:'99,99'},
+ {nr:1011,kunde:'Lena Huber',adr:'Forstweg 1, 80992 München',schuh:'Air Max 90',marke:'Nike',preis:'139,99'},
+ {nr:1012,kunde:'Mia Sommer',adr:'Seeweg 8, 70629 Stuttgart',schuh:'Jordan 4',marke:'Nike',preis:'209,99'},
+ {nr:1013,kunde:'Tom Berger',adr:'Fuchsstr. 17, 90345 Nürnberg',schuh:'Gazelle',marke:'Adidas',preis:'109,99'},
+ {nr:1015,kunde:'Jonas Kraus',adr:'Lindenweg 5, 80331 Muenchen',schuh:'Samba',marke:'Adidas',preis:'99,99'},
+ {nr:1018,kunde:'L. Huber',adr:'Forstweg 1, 80992 Mchn.',schuh:'Chelsea Boot',marke:'Blundstone',preis:'189,99'}];
+const LENA=[1007,1011,1018],MUC=[1007,1011,1015,1018];
+const KUNDE=[{id:1,vn:'Tom',nn:'Berger',str:'Fuchsstr. 17',plz:'90345',ort:'Nürnberg'},{id:2,vn:'Mia',nn:'Sommer',str:'Seeweg 8',plz:'70629',ort:'Stuttgart'},{id:3,vn:'Jonas',nn:'Kraus',str:'Lindenweg 5',plz:'80331',ort:'München'},{id:4,vn:'Lena',nn:'Huber',str:'Forstweg 1',plz:'80992',ort:'München'}];
+const MARKE=[{id:1,n:'Nike'},{id:2,n:'Adidas'},{id:3,n:'Blundstone'}];
+const SCHUH=[{id:1,n:'Samba',p:'99.99',m:2},{id:2,n:'Gazelle',p:'109.99',m:2},{id:3,n:'Air Max 90',p:'139.99',m:1},{id:4,n:'Jordan 4',p:'209.99',m:1},{id:5,n:'Chelsea Boot',p:'189.99',m:3}];
+const BEST=[{nr:1007,k:4,s:1},{nr:1011,k:4,s:3},{nr:1012,k:2,s:4},{nr:1013,k:1,s:2},{nr:1015,k:3,s:1},{nr:1018,k:4,s:5}];
+const ST=[null,{t:'Einfügen',e:'Insert',code:'RED',merk:'Dieselben Daten stehen mehrfach in der Liste.'},{t:'Ändern',e:'Update',code:'UND',merk:'Einträge passen nicht mehr zusammen – sie widersprechen sich.'},{t:'Löschen',e:'Delete',code:'ANZ',merk:'Ein Feld enthält mehrere Infos (Straße, PLZ, Ort) – es ist nicht zerlegt.'}];
+const Q={
+ a1:{q:'Was ist das Problem mit der alten Liste?',o:[['Einen Schuh kann ich nur zusammen mit einer Bestellung eintragen.',''],['Der Dunk Low ist zu teuer.','Der Preis spielt keine Rolle. Schau auf die rot gestrichelten Pflichtfelder.'],['Die Liste ist voll.','Eine Obergrenze gibt es nicht. Was verlangt die Liste für jede Zeile?']],r:0},
+ n1:{q:'Warum klappt es im neuen System?',o:[['Das System erfindet automatisch einen Kunden.','Schau in die Tabelle Bestellung: Ist dort eine neue Zeile dazugekommen?'],['Nike-Schuhe sind dort schon vorgemerkt.','Die Marke gab es schon, den Schuh nicht. Wo hast du ihn eingetragen?'],['Schuhe haben eine eigene Tabelle und brauchen keine Bestellung.','']],r:2},
+ m1:{q:'Zähl in der alten Liste: Wie oft stehen Lenas Name und Adresse drin?',o:[['1-mal','Schau nochmal durch die Excel-Liste.'],['2-mal','Schau genau: Lena ist nicht überall gleich geschrieben.'],['3-mal',''],['4-mal','Zähl nur die Zeilen mit Lena.']],r:2},
+ a2:{q:'Was ist jetzt das Problem?',o:[['Für Lena stehen zwei verschiedene Adressen in der Liste.',''],['Lena hat zu viele Schuhe gekauft.','Die Menge ist egal. Vergleich die Adressen von Lena.'],['Die neue Adresse ist zu lang.','Die Länge stört nicht. Welche Adresse nimmt der Versand für 1018?']],r:0},
+ n2:{q:'Warum musst du im neuen System nur einmal ändern?',o:[['Das System ändert alle Kopien automatisch.','Gibt es überhaupt Kopien? Schau in Bestellung: Steht dort eine Adresse oder eine Zahl?'],['Lena hat nur eine Bestellung.','Lena hat drei Bestellungen. Zähl in Bestellung die KundeID 4.'],['Die Adresse steht nur einmal in Kunde. Die Bestellungen zeigen über die KundeID darauf.','']],r:2},
+ m2:{q:'Welcher Satz beschreibt die Panne am besten?',o:[['Lenas Adresse ist falsch geschrieben.','Beide Adressen sind korrekt geschrieben. Was ist das Problem, wenn beide gleichzeitig drinstehen?'],['Dieselbe Info steht mehrfach drin und passt jetzt nicht mehr zusammen.',''],['Lena hat zu viele Bestellungen.','Viele Bestellungen sind gut fürs Geschäft. Schau auf die Adressen.']],r:1},
+ a3:{q:'Was ist beim Löschen passiert?',o:[['Nur die Bestellung ist weg, alles andere bleibt.','Schau auf die Kärtchen: Was ist rot durchgestrichen?'],['Die ganze Liste wurde gelöscht.','Die anderen Zeilen sind noch da. Was fehlt?'],['Mit der Bestellung sind auch Tom und die Gazelle mit Preis verschwunden.','']],r:2},
+ n3:{q:'Warum bleiben Tom und die Gazelle diesmal erhalten?',o:[['Kunde und Schuh stehen in eigenen Tabellen. Die Bestellung zeigt nur mit Nummern darauf.',''],['Das System hat eine Sicherungskopie.','Eine Kopie gibt es nicht. Wo stehen Tom und die Gazelle?'],['Stornieren ist im neuen System verboten.','Du hast die Bestellung gerade gelöscht. Was ist mit Kunde und Schuhmodell?']],r:0},
+ m3:{q:'Warum ist das Suchen in der alten Liste so mühsam?',o:[['München ist zu groß.','An der Stadt liegt es nicht. Schau dir die Spalte Adresse an.'],['Es gibt zu wenige Kunden.','Mit mehr Kunden wäre es noch schwerer. Was steckt alles in einem Feld?'],['Straße, PLZ und Ort stehen zusammen in einem Feld und sind unterschiedlich geschrieben.','']],r:2},
+ pr:{q:'Mia Sommer bestellt heute den neuen Dunk Low. Was trägst du im neuen System ein?',o:[['Eine neue Zeile in Kunde.','Mia gibt es schon, sie hat die KundeID 2.'],['Eine neue Zeile in Bestellung: neue BestellNr, KundeID 2, SchuhID 6.',''],['Mias Name und Adresse noch einmal und dazu den Schuh.','Das wäre die alte Excel-Liste. Wo stehen Mias Daten schon?']],r:1}};
+const KEY='solestore-systemtest-v3';
+const fresh=()=>({tab:0,ans:{},names:{1:'',2:'',3:''},s1:{alt:0,fake:null,warn:0,neu:0,mErr:''},s2:{alt:[],altDone:0,demo:0,neu:0,no:'',kErr:''},s3:{rsel:null,alt:0,neu:0,bErr:'',muc:[],mucDone:0,mucMsg:''},done:{},fx:{}});
+let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY))||{})}catch(e){S=fresh()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const app=document.getElementById('app'),dock=document.getElementById('dock');
+const ok=k=>S.ans[k]===Q[k].r,done=n=>!!S.done[n];
+const COLS=['A','B','C','D','E','F'],HEAD=['Bestell-Nr','Kunde','Adresse','Schuh','Marke','Preis €'],W=['12%','15%','29%','14%','14%','16%'];
+
+function quiz(k){const q=Q[k],a=S.ans[k];let h=`<div class="quiz"><p class="q">${q.q}</p>`;
+ q.o.forEach((o,i)=>{const cls=a===i?(i===q.r?'right':'wrong'):'';h+=`<button class="opt ${cls}" data-q="${k}" data-i="${i}" ${ok(k)?'disabled':''}>${o[0]}</button>`});
+ if(a!=null&&a!==q.r)h+=`<div class="msg info"><strong>Tipp:</strong> ${q.o[a][1]}</div>`;
+ if(ok(k))h+=`<div class="msg good">Richtig!</div>`;return h+'</div>'}
+
+/* Excel-Fenster */
+function excel(st,{rows,cell,rowsel,extra='',ribbon=''}){const f=S.fx[st]||{n:'A1',v:'Bestell-Nr'};
+ let body=`<tr class="hd"><td class="rn">1</td>${HEAD.map((h,i)=>`<td data-fx="${st}|${COLS[i]}1|${h}">${h}</td>`).join('')}</tr>`;
+ rows.forEach((r,ri)=>{const n=ri+2;body+=`<tr class="${r.nr===9999?'fake':''} ${rowsel===r.nr?'rsel':''}"><td class="rn">${st===3&&!S.s3.alt?`<button data-row="${r.nr}" aria-label="Zeile ${n} markieren">${n}</button>`:n}</td>${['nr','kunde','adr','schuh','marke','preis'].map((k,ci)=>cell?cell(r,k,ci,n):`<td class="${ci===5||ci===0?'num':''}" data-fx="${st}|${COLS[ci]}${n}|${esc(r[k])}">${esc(r[k])}</td>`).join('')}</tr>`});
+ return `<div class="tool"><span class="dot" style="background:var(--xl)"></span>Alte Liste · Excel</div>
+ <div class="xl" role="group" aria-label="Alte Bestellliste in Excel"><div class="xl-title"><span><b>Bestellliste_FINAL_neu2.xlsx</b> – Excel</span><span>— ▢ ✕</span></div>
+ <div class="xl-ribbon"><span>Datei</span><span style="color:var(--xl);font-weight:700;border-bottom:2px solid var(--xl)">Start</span><span>Einfügen</span><span>Daten</span>${ribbon}</div>
+ <div class="xl-fx"><div class="nm">${f.n}</div><div class="fx">fx</div><div class="val">${esc(f.v)}</div></div>
+ <table class="grid"><thead><tr><th class="rn"></th>${COLS.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${body}${extra}</tbody></table>
+ <div class="xl-sheets"><span>Bestellungen</span><i>+</i></div></div>`}
+
+/* Datenbank-Fenster */
+function db({table,sql,cols,rows,foot,hint='',run=null,err='',plain=''}){
+ const m=sql.match(/<select[\s\S]*?<\/select>/),sel=m?m[0]:'';
+ const pro=sql.replace(/<select[\s\S]*?<\/select>/,'<span class="str">?</span>');
+ const txt=(plain||`Zeigt die Tabelle <b>${table}</b>.`).replace('{SEL}',sel);
+ return `<div class="dbw" role="group" aria-label="Datenbank ${table}"><div class="db-bar"><span><b>SoleStore-DB</b></span><span>Tabelle: ${table}</span></div>
+ <div class="db-do">${txt}</div>${hint?`<div class="hint">${hint}</div>`:''}
+ ${run?`<div class="db-run"><button data-a="${run}">▶ Ausführen</button><span>Speichert die Änderung</span></div>`:''}
+ ${rows?`<table class="res"><tr>${cols.map(c=>`<th>${c.k?`<span class="k ${c.k.toLowerCase()}">${c.k}</span>`:''}${c.n}</th>`).join('')}</tr>${rows}</table>`:''}
+ <div class="db-foot ${err?'err':''}">${err||foot}</div>
+ <details class="pro"><summary>Für Profis: SQL-Befehl ansehen</summary><div class="db-sql"><span class="ln">1</span><code>${pro}</code></div></details></div>`}
+const kw=s=>`<span class="kw">${s}</span>`,str=s=>`<span class="str">'${s}'</span>`;
+const dbTool=`<div class="tool"><span class="dot" style="background:var(--dbkey)"></span>Neues System · Datenbank</div>`;
+const KC=[{n:'KundeID',t:'INT',k:'PK'},{n:'Vorname',t:'VARCHAR'},{n:'Nachname',t:'VARCHAR'},{n:'Straße',t:'VARCHAR'},{n:'PLZ',t:'CHAR(5)'},{n:'Ort',t:'VARCHAR'}];
+const kRows=K=>K.map(k=>`<tr><td>${k.id}</td><td>${k.vn}</td><td>${k.nn}</td><td class="${k.chg?'chg':''}">${k.str}</td><td class="${k.chg?'chg':''}">${k.plz}</td><td>${k.ort}</td></tr>`).join('');
+const sRows=L=>L.map(x=>`<tr class="${x.nw?'new':''}"><td>${x.id}</td><td>${x.n}</td><td>${x.p}</td><td>${x.m}</td></tr>`).join('');
+const SC=[{n:'SchuhID',t:'INT',k:'PK'},{n:'Name',t:'VARCHAR'},{n:'Preis',t:'DECIMAL'},{n:'MarkeID',t:'INT',k:'FK'}];
+const BC=[{n:'BestellNr',t:'INT',k:'PK'},{n:'KundeID',t:'INT',k:'FK'},{n:'SchuhID',t:'INT',k:'FK'}];
+const bRows=(L,hl)=>L.map(b=>`<tr><td>${b.nr}</td><td class="${hl&&b.k===4?'chg':''}">${b.k}</td><td>${b.s}</td></tr>`).join('');
+const n=v=>`${v} ${v===1?'Zeile':'Zeilen'} · 0,00${(v%7)+1} s`;
+
+function header(){const letters=[1,2,3].map(i=>`<span class="g">${ST[i].code.split('').map(c=>`<span class="l ${done(i)?'on':''}">${done(i)?c:'·'}</span>`).join('')}</span>`).join('');
+ const merk=done(1)?`<div class="merk"><b>Meine Merkbox</b>${[1,2,3].map(i=>done(i)?`<div class="slot"><i>${i}</i><span>${ST[i].merk}${S.names[i]?` <span class="mut">Mein Name: „${esc(S.names[i])}“</span>`:''}</span></div>`:`<div class="slot empty"><i>${i}</i><span>Kommt in Station ${i}.</span></div>`).join('')}</div>`:'';
+ return `<div class="top"><div><p class="step">SoleStore · IT-Team</p><h1>Der Systemtest</h1></div><div class="code"><span class="lab">Codewort</span><div class="ls">${letters}</div></div></div>${merk}
+ <nav class="tabs">${['Start','1','2','3','Code'].map((t,i)=>`<button class="tab" data-tab="${i}" aria-current="${S.tab===i}">${i>0&&i<4?'Station '+t:t}<small>${i>0&&i<4?ST[i].t+(done(i)?' <span class="ok">✓</span>':''):(i===0?'Auftrag':'Lösung')}</small></button>`).join('')}</nav>`}
+function dockHtml(){return `<div class="code" style="align-items:center"><span class="lab">Codewort · ${[1,2,3].filter(done).length} von 3 Stationen</span><div class="ls">${[1,2,3].map(i=>`<span class="g">${ST[i].code.split('').map(c=>`<span class="l ${done(i)?'on':''}">${done(i)?c:'·'}</span>`).join('')}</span>`).join('')}</div></div>`}
+
+function start(){return `<div class="ticket"><div class="sec">
+ <p class="order"><b>Ist das neue System wirklich besser als die alte Excel-Liste?</b></p>
+ <p>Du testest beides an <b>3 Stationen</b>, je etwa 5 Minuten: erst die alte <b style="color:var(--xl)">Excel-Liste</b>, dann die neue <b style="color:var(--dbkey)">Datenbank</b>. Falsche Antworten geben dir einen Tipp.</p>
+ <p>Nach Station 1 öffnet sich deine <b>Merkbox</b>. Dort sammelst du drei Beobachtungen.</p>
+ <button class="btn hot" data-tab="1">Station 1 starten</button></div></div>`}
+
+function finish(i,mk){if(!ok(mk))return '';let h=`<div class="msg info"><strong>In deine Merkbox ${i}:</strong> ${ST[i].merk}</div>
+ <label class="name">Wie würdest du diese Panne nennen? (eigenes Wort, freiwillig)<input data-name="${i}" value="${esc(S.names[i])}" placeholder="z. B. Doppelt-Chaos"></label>`;
+ if(!done(i))return h+`<button class="btn hot" data-finish="${i}">Station abschließen</button>`;
+ return h+`<div class="award" aria-label="Buchstaben">${ST[i].code.split('').map(c=>`<span>${c}</span>`).join('')}</div><p>Station ${i} geschafft. Drei neue Buchstaben für dein Codewort.</p><button class="btn" data-tab="${i<3?i+1:4}">${i<3?'Weiter: Station '+(i+1):'Zum Codewort'}</button>`}
+
+function st1(){const s=S.s1;s.d=s.d||{};let h=`<div class="ticket"><div class="sec"><p class="step">Station 1 · Einfügen · Insert</p><p class="order">Neu im Sortiment: der <b>Dunk Low</b> von Nike für <b>119,99 €</b>. Noch hat ihn niemand bestellt. Trag ihn ins System ein.</p></div><div class="sec">`;
+ const rows=s.fake?[...OLD,s.fake]:OLD;
+ const extra=s.alt?'':`<tr><td class="rn">8</td><td><input id="f-nr" aria-label="BestellNr" value="${esc(s.d.nr||'')}"></td><td><input id="f-k" aria-label="Kunde" value="${esc(s.d.k||'')}"></td><td><input id="f-a" aria-label="Adresse" value="${esc(s.d.a||'')}"></td><td><input id="f-s" aria-label="Schuhmodell" value="${esc(s.d.s||'')}"></td><td><input id="f-m2" aria-label="Marke" value="${esc(s.d.m||'')}"></td><td class="num"><input id="f-p" aria-label="Preis" value="${esc(s.d.p||'')}" inputmode="decimal" style="text-align:right"></td></tr>`;
+ h+=excel(1,{rows,extra,ribbon:s.alt?'':'<button class="act" data-a="s1save">💾 Speichern</button>'});
+ if(!s.alt){h+=`<p class="mut">Tipp: Rot gestrichelt sind Pflichtfelder. Trag in Zeile 8 den neuen Schuh ein: Schuhmodell, Marke und Preis. Dann „Speichern“.</p>`;
+  if(s.pErr)h+=`<div class="msg bad">${s.pErr}</div>`;
+  if(s.warn)h+=`<div class="dlg" role="alertdialog"><div class="t">Microsoft Excel</div><div class="b"><span class="ic">!</span><p><b>Speichern nicht möglich.</b> Jede Zeile braucht eine BestellNr, einen Kunden und eine Adresse. Den Dunk Low hat aber noch niemand bestellt.</p></div><div class="f"><button data-a="s1close">Abbrechen</button><button class="p" data-a="s1fake">Testkunde eintragen</button></div></div>`}
+ else h+=`<div class="msg bad"><strong>Gespeichert – aber:</strong> Jetzt steht in Zeile 8 eine Bestellung, die es nie gab. Umsatz und Kundenzahl stimmen nicht mehr.</div>`+quiz('a1');
+ h+='</div>';if(!ok('a1'))return h+'</div>';
+ const L=[...SCHUH,...(s.neu?[{id:6,n:'Dunk Low',p:'119.99',m:1,nw:1}]:[])];
+ h+=`<div class="sec">${dbTool}${db({table:'Marke',sql:`${kw('SELECT')} * ${kw('FROM')} Marke;`,cols:[{n:'MarkeID',t:'INT',k:'PK'},{n:'Name',t:'VARCHAR'}],rows:MARKE.map(m=>`<tr><td>${m.id}</td><td>${m.n}</td></tr>`).join(''),foot:n(3)})}
+ ${s.neu?'':db({table:'Schuhmodell',plain:'Neuen Schuh anlegen: <b>Dunk Low</b> · <b>119,99 €</b> · MarkeID {SEL}',sql:`${kw('INSERT INTO')} Schuhmodell (Name, Preis, MarkeID)<br>${kw('VALUES')} (${str('Dunk Low')}, 119.99, <select id="f-m" aria-label="MarkeID wählen"><option value="">?</option>${MARKE.map(m=>`<option value="${m.id}">${m.id}</option>`).join('')}</select>);`,hint:'Wähl die MarkeID von Nike aus und klick auf Ausführen.',run:'s1neu',foot:'Bereit.',err:s.mErr})}
+ ${db({table:'Schuhmodell',sql:`${kw('SELECT')} * ${kw('FROM')} Schuhmodell;`,cols:SC,rows:sRows(L),foot:s.neu?'<span style="color:var(--good)">1 Zeile eingefügt.</span> '+n(L.length):n(L.length)})}`;
+ if(s.neu)h+=`<div class="msg good">Eingefügt – ohne Bestellung und ohne erfundenen Kunden.</div>`+quiz('n1');
+ h+='</div>';if(!ok('n1'))return h+'</div>';
+ return h+`<div class="sec"><p class="step">Beobachtung für die Merkbox</p>${quiz('m1')}${finish(1,'m1')}</div></div>`}
+
+function st2(){const s=S.s2;let h=`<div class="ticket"><div class="sec"><p class="step">Station 2 · Ändern · Update</p><p class="order"><b>Lena Huber</b> ist umgezogen. Neue Adresse: <b>${NEWADR}</b>. Ändere ihre Adresse.</p></div><div class="sec">`;
+ const cell=(r,k,ci,rn)=>{const v=esc(r[k]);if(k!=='adr')return `<td class="${ci===5||ci===0?'num':''}" data-fx="2|${COLS[ci]}${rn}|${v}">${v}</td>`;
+  const chg=s.alt.includes(r.nr)&&!(s.demo&&r.nr===1018);const val=chg?NEWADR:r.adr;
+  const cls=chg?'chg':(s.altDone&&LENA.includes(r.nr)?'old':'');
+  return s.altDone?`<td class="${cls}" data-fx="2|C${rn}|${esc(val)}">${esc(val)}</td>`:`<td class="tap ${cls}" data-adr="${r.nr}" data-fx="2|C${rn}|${esc(val)}">${esc(val)}</td>`};
+ h+=excel(2,{rows:OLD,cell,ribbon:s.altDone?'':'<button class="act" data-a="s2done">✓ Fertig, alles geändert</button>'});
+ if(!s.altDone)h+=`<p class="mut">Tipp: Tippe in Spalte C auf jede Adresse, die du ändern willst. Geänderte Zellen werden gelb.</p>`+(s.no?`<div class="msg info">${esc(s.no)}</div>`:'');
+ else{h+=s.altFound?`<div class="msg info"><strong>Alle 3 gefunden – aber du musstest 3-mal ändern.</strong> Dein Kollege war schneller fertig. Er hat Zeile 7 übersehen, weil dort „L. Huber“ steht. So sieht die Liste bei ihm aus.</div>`:`<div class="msg bad"><strong>Übersehen!</strong> Bei Bestellung ${LENA.filter(x=>!s.alt.includes(x)).join(' und ')} steht noch die alte Adresse. Leicht zu übersehen, wenn Lena anders geschrieben ist.</div>`;h+=quiz('a2')}
+ h+='</div>';if(!ok('a2'))return h+'</div>';
+ const lena=s.neu?{...KUNDE[3],str:'Waldbahn 3',plz:'80993',chg:1}:KUNDE[3];const K=[...KUNDE.slice(0,3),lena];
+ h+=`<div class="sec">${dbTool}${db({table:'Kunde',sql:`${kw('SELECT')} * ${kw('FROM')} Kunde;`,cols:KC,rows:kRows(K),foot:n(4)})}
+ ${s.neu?'':db({table:'Kunde',plain:'Neue Adresse <b>Waldbahn 3, 80993 München</b> speichern bei KundeID {SEL}',sql:`${kw('UPDATE')} Kunde<br>${kw('SET')} Straße = ${str('Waldbahn 3')}, PLZ = ${str('80993')}<br>${kw('WHERE')} KundeID = <select id="f-k4" aria-label="KundeID wählen"><option value="">?</option>${KUNDE.map(k=>`<option value="${k.id}">${k.id}</option>`).join('')}</select>;`,hint:'Wähl Lenas KundeID aus und klick auf Ausführen.',run:'s2neu',foot:'Bereit.',err:s.kErr})}
+ ${db({table:'Bestellung',sql:`${kw('SELECT')} * ${kw('FROM')} Bestellung;`,cols:BC,rows:bRows(BEST,1),foot:n(6)})}
+ ${db({table:'Versand',plain:'Zeigt die Versandetiketten von Kunde 4 – die Adresse kommt aus der Tabelle Kunde.',sql:`${kw('SELECT')} b.BestellNr, k.Vorname, k.Straße, k.PLZ, k.Ort<br>${kw('FROM')} Bestellung b ${kw('JOIN')} Kunde k ${kw('ON')} b.KundeID = k.KundeID<br>${kw('WHERE')} k.KundeID = 4;`,cols:[{n:'BestellNr',t:'INT'},{n:'Vorname',t:''},{n:'Straße',t:''},{n:'PLZ',t:''},{n:'Ort',t:''}],rows:BEST.filter(b=>b.k===4).map(b=>`<tr><td>${b.nr}</td><td>${lena.vn}</td><td class="${s.neu?'chg':''}">${lena.str}</td><td class="${s.neu?'chg':''}">${lena.plz}</td><td>${lena.ort}</td></tr>`).join(''),foot:'Versandetiketten für Kunde 4 · '+n(3)})}`;
+ if(s.neu)h+=`<div class="msg good">Einmal geändert – alle drei Versandetiketten stimmen.</div>`+quiz('n2');
+ h+='</div>';if(!ok('n2'))return h+'</div>';
+ return h+`<div class="sec"><p class="step">Beobachtung für die Merkbox</p>${quiz('m2')}${finish(2,'m2')}</div></div>`}
+
+const known=list=>({k:[...new Set(list.map(r=>r.kunde.replace('L. Huber','Lena Huber')))],sh:[...new Set(list.map(r=>r.schuh))]});
+function chips(list){const {k,sh}=known(list);return `<p class="mut">Was SoleStore jetzt noch weiß:</p><div class="chips">${['Lena Huber','Mia Sommer','Tom Berger','Jonas Kraus'].map(x=>`<span class="chip ${k.includes(x)?'':'lost'}">${x}</span>`).join('')}${['Samba','Air Max 90','Jordan 4','Gazelle','Chelsea Boot'].map(x=>`<span class="chip ${sh.includes(x)?'':'lost'}">${x}${x==='Gazelle'?' · 109,99 €':''}</span>`).join('')}</div>`}
+
+function st3(){const s=S.s3;let h=`<div class="ticket"><div class="sec"><p class="step">Station 3 · Löschen · Delete</p><p class="order"><b>Tom Berger</b> storniert seine Bestellung <b>1013</b>. Lösch sie.</p></div><div class="sec">`;
+ const rows=s.alt?OLD.filter(r=>r.nr!==1013):OLD;
+ h+=excel(3,{rows,rowsel:s.rsel,ribbon:!s.alt?`<button class="act${s.rsel?'':' off'}" data-a="s3del">🗑 Zeile löschen</button>`:''});
+ if(!s.alt)h+=`<p class="mut">Tipp: Tippe links auf die Zeilennummer, um die ganze Zeile zu markieren. Dann „Zeile löschen“.</p>`+(s.rMsg?`<div class="msg info">${esc(s.rMsg)}</div>`:'');
+ else h+=chips(rows)+quiz('a3');
+ h+='</div>';if(!ok('a3'))return h+'</div>';
+ const B=s.neu?BEST.filter(b=>b.nr!==1013):BEST;
+ h+=`<div class="sec">${dbTool}${s.neu?'':db({table:'Bestellung',plain:'Bestellung löschen: BestellNr {SEL}',sql:`${kw('DELETE FROM')} Bestellung<br>${kw('WHERE')} BestellNr = <select id="f-b" aria-label="BestellNr wählen"><option value="">?</option>${BEST.map(b=>`<option value="${b.nr}">${b.nr}</option>`).join('')}</select>;`,hint:'Wähl Toms BestellNr aus und klick auf Ausführen.',run:'s3neu',foot:'Bereit.',err:s.bErr})}
+ ${db({table:'Bestellung',sql:`${kw('SELECT')} * ${kw('FROM')} Bestellung;`,cols:BC,rows:bRows(B),foot:(s.neu?'<span style="color:var(--good)">1 Zeile gelöscht.</span> ':'')+n(B.length)})}
+ ${db({table:'Kunde',plain:'Zeigt die Kunden mit Nummer und Name.',sql:`${kw('SELECT')} KundeID, Vorname, Nachname ${kw('FROM')} Kunde;`,cols:KC.slice(0,3),rows:KUNDE.map(k=>`<tr><td>${k.id}</td><td>${k.vn}</td><td>${k.nn}</td></tr>`).join(''),foot:n(4)})}
+ ${db({table:'Schuhmodell',sql:`${kw('SELECT')} * ${kw('FROM')} Schuhmodell;`,cols:SC,rows:sRows(SCHUH),foot:n(5)})}`;
+ if(s.neu)h+=`<div class="msg good">Bestellung 1013 ist weg. Tom und die Gazelle sind noch da.</div>`+quiz('n3');
+ h+='</div>';if(!ok('n3'))return h+'</div>';
+ const cell=(r,k,ci,rn)=>{const v=esc(r[k]);if(k!=='adr')return `<td class="${ci===5||ci===0?'num':''}" data-fx="m|${COLS[ci]}${rn}|${v}">${v}</td>`;return `<td class="${s.mucDone?'':'tap'} ${s.muc.includes(r.nr)?'sel':''}" ${s.mucDone?'':`data-muc="${r.nr}"`} data-fx="m|C${rn}|${v}">${v}</td>`};
+ h+=`<div class="sec"><p class="step">Beobachtung für die Merkbox</p><p class="order">Der Chef will alle Kundinnen und Kunden aus <b>München</b> zur Filialeröffnung einladen.</p>
+ ${excel('m',{rows:OLD,cell,ribbon:s.mucDone?'':'<button class="act" data-a="s3muc">✓ Prüfen</button>'})}`;
+ if(!s.mucDone)h+=`<p class="mut">Tipp: Tippe in Spalte C alle Adressen aus München an.</p>`+(s.mucMsg?`<div class="msg info">${esc(s.mucMsg)}</div>`:'');
+ else{h+=`<div class="msg good">Gefunden: 4 Bestellungen aus München – geschrieben als „München“, „Muenchen“ und „Mchn.“.</div>`+quiz('m3');
+  if(ok('m3'))h+=`<p class="mut">So sieht dieselbe Suche in der Datenbank aus:</p>`+db({table:'Kunde',plain:'Sucht alle Kunden mit Ort <b>München</b>.',sql:`${kw('SELECT')} Vorname, Nachname, Ort ${kw('FROM')} Kunde<br>${kw('WHERE')} Ort = ${str('München')};`,cols:[{n:'Vorname',t:''},{n:'Nachname',t:''},{n:'Ort',t:''}],rows:KUNDE.filter(k=>k.ort==='München').map(k=>`<tr><td>${k.vn}</td><td>${k.nn}</td><td>${k.ort}</td></tr>`).join(''),foot:n(2)})+finish(3,'m3')}
+ return h+'</div></div>'}
+
+function codePage(){const all=done(1)&&done(2)&&done(3);
+ let h=`<div class="ticket"><div class="sec"><p class="step">Codewort</p><div class="big">${'REDUNDANZ'.split('').map((c,i)=>`<span class="${done(Math.floor(i/3)+1)?'on':''}">${done(Math.floor(i/3)+1)?c:''}</span>`).join('')}</div>`;
+ if(!all)return h+`<p>Noch nicht komplett. Schließ alle 3 Stationen ab.</p></div></div>`;
+ return h+`<p class="order"><b>Geschafft!</b> Leg dein Handy weg und schau nach vorne. Gleich klären wir zusammen, wie Fachleute deine 3 Beobachtungen nennen.</p></div>
+ <div class="sec"><p class="step">Profi-Auftrag · für Schnelle</p>${quiz('pr')}${ok('pr')?'<div class="msg good">Genau. Mias Daten tippst du nicht noch einmal ein – keine Kopie, kein Widerspruch.</div>':''}</div></div>`}
+
+function render(){app.innerHTML=header()+[start,st1,st2,st3,codePage][S.tab]()+`<footer><span>Dein Stand wird auf diesem Gerät gespeichert.</span><button data-a="reset">Alles zurücksetzen</button></footer>`;dock.innerHTML=dockHtml()}
+const re=()=>{save();render()};
+
+app.addEventListener('click',e=>{const td=e.target.closest('td[data-fx]');
+ if(td){const [st,nm,...v]=td.dataset.fx.split('|');S.fx[st==='m'?'m':st]={n:nm,v:v.join('|')}}
+ const b=e.target.closest('button')||e.target.closest('td.tap');
+ if(!b){if(td){save();const box=td.closest('.xl')?.querySelector('.xl-fx');if(box){box.querySelector('.nm').textContent=S.fx[td.dataset.fx.split('|')[0]].n;box.querySelector('.val').textContent=S.fx[td.dataset.fx.split('|')[0]].v}}return}
+ const d=b.dataset;
+ if(d.tab){S.tab=+d.tab;re();window.scrollTo(0,0);return}
+ if(d.q){S.ans[d.q]=+d.i;re();return}
+ if(d.finish){S.done[d.finish]=1;re();return}
+ if(d.adr){const x=+d.adr;if(!LENA.includes(x)){S.s2.no='Das ist nicht Lena. Tippe nur Lenas Adressen an.';b.classList.add('shake');save();setTimeout(render,300);return}
+  S.s2.no='';S.s2.alt=S.s2.alt.includes(x)?S.s2.alt.filter(y=>y!==x):[...S.s2.alt,x];re();return}
+ if(d.row){S.s3.rsel=+d.row;S.s3.rMsg='';re();return}
+ if(d.muc){const x=+d.muc;S.s3.muc=S.s3.muc.includes(x)?S.s3.muc.filter(y=>y!==x):[...S.s3.muc,x];S.s3.mucMsg='';re();return}
+ const a=d.a;if(!a)return;
+ if(a==='s1save'){const g=id=>document.getElementById(id).value.trim();const d={nr:g('f-nr'),k:g('f-k'),a:g('f-a'),s:g('f-s'),m:g('f-m2'),p:g('f-p')};S.s1.d=d;
+  const pz=d.p.replace(/[€\s]/g,'').replace('.',',');
+  if(!/dunk/i.test(d.s))S.s1.pErr='Schau in den Auftrag: Welcher Schuh ist neu? Trag ihn in Spalte D ein.';
+  else if(!/nike/i.test(d.m))S.s1.pErr='Spalte E: Von welcher Marke ist der Dunk Low? Steht im Auftrag.';
+  else if(!/^119,99?$/.test(pz))S.s1.pErr='Spalte F: Prüf den Preis im Auftrag.';
+  else{S.s1.pErr='';const sm=d.s.charAt(0).toUpperCase()+d.s.slice(1);
+   if(!d.nr||!d.k||!d.a)S.s1.warn=1;else{S.s1.fake={nr:9999,kunde:d.k,adr:d.a,schuh:sm,marke:d.m,preis:'119,99'};S.s1.alt=1}}
+  re();return}
+ if(a==='s1close'){S.s1.warn=0;re();return}
+ if(a==='s1fake'){const d=S.s1.d||{};S.s1.fake={nr:9999,kunde:'Test Kunde',adr:'–',schuh:d.s?d.s.charAt(0).toUpperCase()+d.s.slice(1):'Dunk Low',marke:d.m||'Nike',preis:'119,99'};S.s1.alt=1;re();return}
+ if(a==='s1neu'){const m=document.getElementById('f-m').value;if(!m){S.s1.mErr='Fehler: Wähl zuerst eine MarkeID aus.'}else if(m!=='1'){S.s1.mErr=`Abgebrochen: MarkeID ${m} ist ${MARKE[m-1].n}. Der Dunk Low ist von Nike.`}else{S.s1.mErr='';S.s1.neu=1}re();return}
+ if(a==='s2done'){if(!S.s2.alt.length){S.s2.no='Du hast noch nichts geändert. Tippe auf Lenas Adressen in Spalte C.';re();return}
+  S.s2.altFound=LENA.every(x=>S.s2.alt.includes(x));S.s2.demo=S.s2.altFound?1:0;S.s2.altDone=1;re();return}
+ if(a==='s2neu'){const k=document.getElementById('f-k4').value;if(!k)S.s2.kErr='Fehler: Wähl zuerst eine KundeID aus.';else if(k!=='4'){const c=KUNDE[k-1];S.s2.kErr=`Abgebrochen: KundeID ${k} ist ${c.vn} ${c.nn}. Lena hat eine andere KundeID.`}else{S.s2.kErr='';S.s2.neu=1}re();return}
+ if(a==='s3del'){if(!S.s3.rsel){S.s3.rMsg='Markier zuerst eine Zeile: Tipp links auf die graue Zeilennummer.';re();return}if(S.s3.rsel!==1013){S.s3.rMsg=`In dieser Zeile steht Bestellung ${S.s3.rsel}, nicht Toms 1013.`;re();return}S.s3.alt=1;re();return}
+ if(a==='s3neu'){const v=document.getElementById('f-b').value;if(!v)S.s3.bErr='Fehler: Wähl zuerst eine BestellNr aus.';else if(v!=='1013'){S.s3.bErr=`Abgebrochen: Bestellung ${v} gehört nicht Tom.`}else{S.s3.bErr='';S.s3.neu=1}re();return}
+ if(a==='s3muc'){const sel=S.s3.muc,miss=MUC.filter(x=>!sel.includes(x)),extra=sel.filter(x=>!MUC.includes(x));
+  if(!miss.length&&!extra.length)S.s3.mucDone=1;else S.s3.mucMsg=extra.length?'Da ist eine Adresse dabei, die nicht in München liegt. Schau auf die PLZ.':`Es fehlen noch ${miss.length}. Schau genau: München ist nicht überall gleich geschrieben.`;re();return}
+ if(a==='reset'){S=fresh();re();window.scrollTo(0,0)}});
+app.addEventListener('input',e=>{const fm={'f-nr':'nr','f-k':'k','f-a':'a','f-s':'s','f-m2':'m','f-p':'p'}[e.target.id];if(fm){S.s1.d=S.s1.d||{};S.s1.d[fm]=e.target.value;save()}const i=e.target.dataset.name;if(i){S.names[i]=e.target.value.slice(0,40);save()}});
+app.addEventListener('change',e=>{if(e.target.dataset.name)render()});
+render();
+}
+</script>
+</body>
+</html>

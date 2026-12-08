@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Routing von null an – Podcast, Infografik, Übung</title>
+<style>
+:root{
+  --bg:#fafaf7; --fg:#1d1d1b; --muted:#62625d; --card:#ffffff; --line:#e1e1da; --soft:#f2f2ec;
+  --accent:#2f6fdf; --accent-soft:#e7effd;
+  --lan1:#c96512; --lan1s:#fdf0e4; --lan2:#2f6fdf; --lan2s:#e8effd; --lan3:#2f8a42; --lan3s:#e6f4e8;
+  --ok:#1f7a35; --oks:#e3f4e6; --bad:#b3261e; --bads:#fbe9e7; --warn:#8a5a00; --warns:#fff4d6;
+  --mono:ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1060px;margin:0 auto;padding:0 16px 80px}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.92em}
+h1{font-size:2rem;line-height:1.15;margin:0 0 .4rem;text-wrap:balance}
+h2{font-size:1.45rem;margin:0 0 .3rem;text-wrap:balance}
+h3{font-size:1.08rem;margin:0 0 .3rem}
+p{margin:.35rem 0 .7rem}
+.lead{color:var(--muted);max-width:68ch}
+section{padding:44px 0 8px;border-top:1px solid var(--line)}
+section:first-of-type{border-top:0}
+.sec-head{display:flex;gap:12px;align-items:baseline;margin-bottom:12px}
+.num{flex:none;width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:820px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.rtcard{overflow-x:auto}
+.infotop{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr)}
+@media (max-width:820px){.infotop{grid-template-columns:minmax(0,1fr)}}
+button,select,input{font:inherit}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--fg);padding:7px 13px;border-radius:8px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.pill{display:inline-block;font-size:.78rem;padding:1px 8px;border-radius:99px;background:var(--soft);color:var(--muted)}
+.hint{color:var(--muted);font-size:.9rem}
+.tip{background:var(--warns);border-left:4px solid #e0a800;padding:8px 12px;border-radius:6px;margin:.6rem 0}
+.good{background:var(--oks);border-left:4px solid var(--ok);padding:8px 12px;border-radius:6px;margin:.6rem 0}
+
+/* top nav */
+header.hero{padding:40px 0 18px}
+nav.path{position:sticky;top:0;z-index:20;background:rgba(250,250,247,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);margin:0 -16px;padding:8px 16px;display:flex;gap:6px;flex-wrap:wrap}
+nav.path a{text-decoration:none;color:var(--fg);font-size:.9rem;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card)}
+nav.path a:hover{border-color:var(--accent);color:var(--accent)}
+.steps-intro{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.steps-intro div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.92rem}
+.steps-intro b{display:block}
+@media (max-width:820px){.steps-intro{grid-template-columns:1fr}}
+
+/* podcast */
+.player{display:grid;grid-template-columns:260px 1fr;gap:14px}
+@media (max-width:820px){.player{grid-template-columns:1fr}}
+.chapters{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.chapters button{width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 10px;cursor:pointer;font-size:.92rem}
+.chapters button.on{border-color:var(--accent);background:var(--accent-soft)}
+.chapters small{color:var(--muted)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.controls label{font-size:.88rem;color:var(--muted);display:flex;align-items:center;gap:5px}
+.transcript{height:460px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:6px 12px}
+.ch-title{font-weight:700;margin:14px 0 6px;color:var(--accent)}
+.line{display:grid;grid-template-columns:52px 1fr;gap:8px;padding:6px 8px;border-radius:8px;cursor:pointer}
+.line:hover{background:var(--soft)}
+.line.now{background:var(--accent-soft);outline:2px solid var(--accent)}
+.who{font-weight:700;font-size:.85rem;padding-top:2px}
+.who.J{color:#7a3fb0}.who.B{color:var(--lan1)}
+.quiz{border:1px dashed var(--accent);border-radius:10px;padding:10px 12px;margin:8px 0 12px;background:#fbfcff}
+.quiz.now{outline:2px solid var(--accent)}
+.quiz .q{font-weight:600;margin-bottom:6px}
+.opts{display:grid;gap:6px}
+.opts button{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;cursor:pointer}
+.opts button.right{background:var(--oks);border-color:var(--ok)}
+.opts button.wrong{background:var(--bads);border-color:var(--bad)}
+.ex{margin-top:6px;font-size:.92rem}
+.speechwarn{display:none}
+
+/* infografik */
+.info{background:var(--card);border:2px solid var(--fg);border-radius:14px;padding:18px}
+.info h2{margin-bottom:2px}
+.flow{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.node{border:2px solid var(--fg);border-radius:10px;padding:7px 10px;text-align:center;font-size:.93rem;background:#fff}
+.node.q{border-style:dashed}
+.node.end-ok{background:var(--oks);border-color:var(--ok)}
+.node.end-bad{background:var(--bads);border-color:var(--bad)}
+.node.blue{background:var(--accent-soft)}
+.arrow{text-align:center;font-size:.82rem;color:var(--muted);line-height:1.1}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.split3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.anat{width:100%;border-collapse:collapse;font-size:.9rem}
+.anat th,.anat td{border:1.5px solid var(--fg);padding:5px 7px;text-align:left}
+.anat th{background:var(--soft)}
+.callouts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px;font-size:.82rem}
+.callouts div{border-top:3px solid var(--fg);padding-top:4px}
+.merk{counter-reset:m;list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.merk li{counter-increment:m;display:grid;grid-template-columns:26px 1fr;gap:6px;font-size:.93rem}
+.merk li::before{content:counter(m);width:22px;height:22px;border-radius:50%;background:var(--fg);color:#fff;display:grid;place-items:center;font-size:.78rem;font-weight:700}
+.panel-t{font-weight:700;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+
+/* simulation */
+.sim{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+svg.net{width:100%;height:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.simbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.explain{min-height:150px}
+.label-box{display:inline-grid;grid-template-columns:auto auto;gap:2px 10px;font-family:var(--mono);font-size:.85rem;background:var(--soft);border-radius:8px;padding:6px 10px;margin-top:4px}
+.rt{width:100%;border-collapse:collapse;font-size:.85rem}
+.rt th,.rt td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;white-space:nowrap}
+.rt th{font-size:.75rem;color:var(--muted);font-weight:600}
+.rt tr.hit td{background:#fff2b3;font-weight:600}
+.rt tr.gone td{color:var(--bad);text-decoration:line-through}
+.rt tr.gone.hit td{background:var(--bads)}
+.rtcard h3{display:flex;justify-content:space-between;align-items:center}
+.rtcard.active{outline:2px solid var(--accent)}
+.d{color:var(--ok)} .i{color:var(--accent)}
+.stepdots{display:flex;gap:4px;flex-wrap:wrap}
+.stepdots span{width:22px;height:6px;border-radius:3px;background:var(--line)}
+.stepdots span.done{background:var(--accent)}
+.stepdots span.reply.done{background:#7a3fb0}
+
+/* grundlagen */
+.basics{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media (max-width:820px){.basics{grid-template-columns:1fr}}
+.basics .card h3 span{color:var(--muted);font-weight:500;font-size:.85rem}
+.ex-box{background:var(--soft);border-radius:8px;padding:8px 10px;font-size:.92rem;margin-top:6px}
+.tbl{border-collapse:collapse;font-size:.88rem;width:100%}
+.tbl th,.tbl td{border:1px solid var(--line);padding:4px 7px;text-align:left}
+.tbl th{background:var(--soft)}
+
+/* selbsttest */
+.selftable{width:100%;border-collapse:collapse;font-size:.92rem}
+.selftable th,.selftable td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+.selftable input{width:150px;font-family:var(--mono);padding:4px 6px;border:1px solid var(--line);border-radius:6px}
+.selftable select{padding:4px;border:1px solid var(--line);border-radius:6px}
+.selftable tr.okrow{background:var(--oks)}
+.selftable tr.badrow{background:var(--bads)}
+.fb{font-size:.85rem;margin-top:3px}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.mini svg.net{max-width:640px}
+
+/* faq */
+.faqbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.faqbar input{flex:1;min-width:220px;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+.faqgroup h3{margin:18px 0 6px}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:6px}
+details summary{cursor:pointer;padding:9px 12px;font-weight:600;list-style:none;display:flex;gap:8px}
+details summary::before{content:"?";flex:none;width:20px;height:20px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:.8rem}
+details[open] summary{border-bottom:1px solid var(--line)}
+.ans{padding:8px 12px 10px;display:grid;gap:6px}
+.ans .say{background:var(--accent-soft);border-radius:8px;padding:7px 10px}
+.ans .say b,.ans .bg b{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);display:block}
+.ans .bg{font-size:.94rem}
+
+@media print{
+  body.print-info nav.path, body.print-info header.hero, body.print-info section:not(#infografik), body.print-info .noprint{display:none!important}
+  body.print-info section#infografik{border:0;padding:0}
+  body.print-info .info{border-width:1.5px;font-size:12px}
+  @page{margin:10mm}
+}
+</style>
+</head>
+<body>
+<main>
+
+<header class="hero">
+  <span class="pill">LF3 · Clients in Netzwerke einbinden · ITS 10</span>
+  <h1>Routing von null an</h1>
+  <p class="lead">Alles, was man zum Routing wissen muss: so erklärt, wie es die Schülerinnen und Schüler im Unterricht lernen. Mit Podcast zum Anhören, Infografik, Paketreise zum Durchklicken, Selbsttest und den typischen Rückfragen aus der Klasse.</p>
+  <div class="steps-intro">
+    <div><b>1 · Hören (ca. 15 Min.)</b>Podcast mit Jana (Netzwerkerin) und Ben (Azubi ohne Vorwissen). Mit Quizfragen zwischendurch.</div>
+    <div><b>2 · Sehen und Klicken</b>Infografik und eine Paketreise durch das Firmennetz von TECHNIX, Hop für Hop.</div>
+    <div><b>3 · Selbst machen</b>Routing-Tabelle ausfüllen und prüfen lassen. Danach die Rückfragen der SuS durchgehen.</div>
+  </div>
+</header>
+
+<nav class="path">
+  <a href="#podcast">🎧 Podcast</a>
+  <a href="#infografik">🗺️ Infografik</a>
+  <a href="#reise">📦 Paketreise</a>
+  <a href="#grundlagen">📘 Grundlagen</a>
+  <a href="#selbsttest">✍️ Selbsttest</a>
+  <a href="#fragen">🙋 SuS-Rückfragen</a>
+</nav>
+
+<!-- ======================= PODCAST ======================= -->
+<section id="podcast">
+  <div class="sec-head"><div class="num">1</div><div><h2>Podcast: „Netz im Ohr“</h2>
+  <p class="hint">Die Stimmen kommen aus der Sprachausgabe deines Browsers und klingen deshalb etwas robotisch. Du kannst jede Zeile anklicken, um ab dort zu hören. Das Transkript kannst du auch einfach lesen.</p></div></div>
+  <div class="tip speechwarn" id="speechwarn">Dein Browser unterstützt keine Sprachausgabe. Lies das Transkript einfach mit, die Quizfragen funktionieren trotzdem.</div>
+  <div class="player">
+    <div>
+      <div class="panel-t">Kapitel</div>
+      <ul class="chapters" id="chapters"></ul>
+    </div>
+    <div>
+      <div class="controls">
+        <button class="btn primary" id="playBtn">▶ Abspielen</button>
+        <button class="btn" id="prevBtn" title="Zeile zurück">⏮</button>
+        <button class="btn" id="nextBtn" title="Zeile vor">⏭</button>
+        <label>Tempo <select id="rate"><option value="0.9">0,9×</option><option value="1" selected>1×</option><option value="1.15">1,15×</option><option value="1.3">1,3×</option></select></label>
+        <label><input type="checkbox" id="stopQuiz" checked> bei Quizfragen anhalten</label>
+      </div>
+      <div class="transcript" id="transcript"></div>
+      <p class="hint" id="voiceinfo"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= INFOGRAFIK ======================= -->
+<section id="infografik">
+  <div class="sec-head noprint"><div class="num">2</div><div><h2>Infografik: Routing auf einen Blick</h2>
+  <p class="hint">Zum Ausdrucken: <button class="btn" id="printInfo">🖨 Nur Infografik drucken</button></p></div></div>
+  <div class="info">
+    <h2>Routing auf einen Blick</h2>
+    <p class="hint" style="margin-top:0">Routing = <b>Wegefindung zwischen Netzen</b>. Router leiten IP-Pakete anhand ihrer <b>Routing-Tabelle</b> weiter, Hop für Hop (OSI-Schicht 3).</p>
+    <div class="grid3 infotop" style="margin-top:12px">
+      <div>
+        <div class="panel-t">① Der PC entscheidet</div>
+        <div class="flow">
+          <div class="node">Paket an Ziel-IP</div>
+          <div class="arrow">▼</div>
+          <div class="node q">Liegt das Ziel in <b>meinem</b> Netz?<br><span class="hint">(Vergleich mit Subnetzmaske)</span></div>
+          <div class="split">
+            <div><div class="arrow">ja ▼</div><div class="node end-ok">direkt zustellen<br><span class="hint">über den Switch</span></div></div>
+            <div><div class="arrow">nein ▼</div><div class="node blue">an das <b>Standard­gateway</b><br><span class="hint">= Router in meinem Netz</span></div></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="panel-t">② Der Router entscheidet</div>
+        <div class="flow">
+          <div class="node">Ziel-IP lesen und in der <b>Routing-Tabelle</b> suchen</div>
+          <div class="arrow">▼</div>
+          <div class="split3">
+            <div><div class="arrow">Netz <b>direkt</b> dran</div><div class="node end-ok">über eigenes <b>Interface</b> raus → am Ziel</div></div>
+            <div><div class="arrow">Netz <b>entfernt</b></div><div class="node blue">an den <b>Next Hop</b> → nächster Router wiederholt ②</div></div>
+            <div><div class="arrow">kein Eintrag</div><div class="node">Default Route 0.0.0.0/0? sonst <b style="color:var(--bad)">verwerfen</b></div></div>
+          </div>
+        </div>
+        <div class="tip" style="font-size:.88rem;margin-top:10px">Die <b>Antwort</b> nimmt denselben Prozess rückwärts. Deshalb müssen <b>Routen in beide Richtungen</b> existieren.</div>
+      </div>
+      <div>
+        <div class="panel-t">③ Statisch oder dynamisch?</div>
+        <table class="anat">
+          <tr><th></th><th>statisch</th><th>dynamisch</th></tr>
+          <tr><td>Wer trägt ein?</td><td>Admin, von Hand</td><td>Router selbst, per Protokoll</td></tr>
+          <tr><td>Beispiele</td><td><code>ip route …</code></td><td>RIP, OSPF</td></tr>
+          <tr><td>Bei Ausfall</td><td>keine Reaktion</td><td>sucht neuen Weg</td></tr>
+          <tr><td>Gut für</td><td>kleine Netze</td><td>große Netze</td></tr>
+          <tr><td>Packet Tracer</td><td><b>S</b></td><td>R / O</td></tr>
+        </table>
+        <p class="hint" style="font-size:.85rem">Direkt verbundene Netze trägt der Router automatisch ein (<b>C</b> = connected).</p>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-top:16px">
+      <div>
+        <div class="panel-t">④ Aufbau einer Routing-Tabelle (Router 1 bei TECHNIX)</div>
+        <table class="anat">
+          <tr><th>Zielnetzwerk</th><th>Netzmaske</th><th>Next Hop (indirekt)</th><th>Interface (direkt)</th></tr>
+          <tr><td>192.168.1.0</td><td>255.255.255.0</td><td>–</td><td>192.168.1.254</td></tr>
+          <tr><td>172.17.0.0</td><td>255.255.255.252</td><td>–</td><td>172.17.0.1</td></tr>
+          <tr><td>192.168.2.0</td><td>255.255.255.0</td><td>172.17.0.2</td><td>–</td></tr>
+          <tr><td>192.168.3.0</td><td>255.255.255.0</td><td>172.17.0.2</td><td>–</td></tr>
+          <tr><td>172.18.0.0</td><td>255.255.255.252</td><td>172.17.0.2</td><td>–</td></tr>
+        </table>
+        <div class="callouts">
+          <div><b>Zielnetz</b><br>Netzadresse, Host-Teil = 0</div>
+          <div><b>Maske</b><br>/24 = 255.255.255.0<br>/30 = …252</div>
+          <div><b>Next Hop</b><br>IP des <b>Nachbar</b>-Routers auf der gemeinsamen Leitung</div>
+          <div><b>Interface</b><br>eigene IP des Routers im Zielnetz</div>
+        </div>
+      </div>
+      <div>
+        <div class="panel-t">⑤ Merksätze</div>
+        <ol class="merk">
+          <li><span><b>Switch</b> verbindet Geräte im selben Netz, <b>Router</b> verbindet verschiedene Netze.</span></li>
+          <li><span>Alles Fremde schickt der PC an sein <b>Standardgateway</b>.</span></li>
+          <li><span>Ein Router hat <b>eine IP pro Netz</b>, in dem er „mit einem Bein steht“.</span></li>
+          <li><span><b>Direkt</b> verbunden → nur Interface. <b>Entfernt</b> → nur Next Hop.</span></li>
+          <li><span>Jeder Router kennt nur den <b>nächsten Schritt</b>, nicht den ganzen Weg.</span></li>
+          <li><span>Routen müssen in <b>alle Richtungen</b> angelegt sein.</span></li>
+          <li><span><b>Default Route</b> 0.0.0.0/0 = „alles andere“. Der genaueste Eintrag gewinnt.</span></li>
+          <li><span>Ausfüllen in 4 Schritten: direkte Netze → Interface → übrige Netze → Next Hop. <b>Zeilen = alle Netze im Plan.</b></span></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= PAKETREISE ======================= -->
+<section id="reise">
+  <div class="sec-head"><div class="num">3</div><div><h2>Paketreise durch TECHNIX Solutions</h2>
+  <p class="hint">Das ist der Netzplan aus dem Skript. Der Laptop in der Produktion schickt ein Paket an den Drucker in der Logistik, und der Drucker antwortet. Klick dich mit „Weiter“ durch. Die benutzte Zeile der Routing-Tabelle wird gelb markiert.</p></div></div>
+  <div class="sim">
+    <svg class="net" id="netsvg" viewBox="0 0 900 400" role="img" aria-label="Netzplan TECHNIX mit drei LANs und drei Routern">
+      <defs>
+        <g id="ico-router"><circle r="20" fill="#fff" stroke="#1d1d1b" stroke-width="2"/><path d="M-9-4h14l-4-4M9 4H-5l4 4" fill="none" stroke="#1d1d1b" stroke-width="2"/></g>
+        <g id="ico-switch"><rect x="-26" y="-10" width="52" height="20" rx="4" fill="#fff" stroke="#1d1d1b" stroke-width="2"/><g fill="#1d1d1b"><rect x="-18" y="-3" width="6" height="6"/><rect x="-8" y="-3" width="6" height="6"/><rect x="2" y="-3" width="6" height="6"/><rect x="12" y="-3" width="6" height="6"/></g></g>
+        <g id="ico-laptop"><rect x="-15" y="-13" width="30" height="20" rx="2" fill="#fff" stroke="#1d1d1b" stroke-width="2"/><rect x="-20" y="7" width="40" height="5" rx="2" fill="#1d1d1b"/></g>
+        <g id="ico-pc"><rect x="-14" y="-14" width="28" height="20" rx="2" fill="#fff" stroke="#1d1d1b" stroke-width="2"/><rect x="-8" y="8" width="16" height="4" fill="#1d1d1b"/></g>
+        <g id="ico-printer"><rect x="-10" y="-16" width="20" height="9" fill="#fff" stroke="#1d1d1b" stroke-width="2"/><rect x="-17" y="-7" width="34" height="15" rx="3" fill="#fff" stroke="#1d1d1b" stroke-width="2"/><rect x="-9" y="5" width="18" height="8" fill="#fff" stroke="#1d1d1b" stroke-width="2"/></g>
+      </defs>
+      <!-- LAN boxes -->
+      <rect x="15" y="14" width="260" height="196" rx="12" fill="#fdf0e4" stroke="#c96512" stroke-width="2" stroke-dasharray="6 4"/>
+      <text x="28" y="36" fill="#c96512" font-weight="700" font-size="14">LAN 1 · 192.168.1.0/24 · Produktion</text>
+      <rect x="320" y="14" width="260" height="196" rx="12" fill="#e8effd" stroke="#2f6fdf" stroke-width="2" stroke-dasharray="6 4"/>
+      <text x="333" y="36" fill="#2f6fdf" font-weight="700" font-size="14">LAN 2 · 192.168.2.0/24 · Verwaltung</text>
+      <rect x="625" y="14" width="260" height="196" rx="12" fill="#e6f4e8" stroke="#2f8a42" stroke-width="2" stroke-dasharray="6 4"/>
+      <text x="638" y="36" fill="#2f8a42" font-weight="700" font-size="14">LAN 3 · 192.168.3.0/24 · Logistik</text>
+      <!-- cables -->
+      <g stroke="#1d1d1b" stroke-width="2">
+        <line x1="70" y1="134" x2="145" y2="160"/><line x1="220" y1="134" x2="145" y2="160"/><line x1="145" y1="160" x2="145" y2="300"/>
+        <line x1="400" y1="134" x2="450" y2="160"/><line x1="500" y1="134" x2="450" y2="160"/><line x1="450" y1="160" x2="450" y2="300"/>
+        <line x1="680" y1="134" x2="755" y2="160"/><line x1="830" y1="134" x2="755" y2="160"/><line x1="755" y1="160" x2="755" y2="300"/>
+      </g>
+      <g stroke="#62625d" stroke-width="3" stroke-dasharray="8 5">
+        <line x1="145" y1="300" x2="450" y2="300"/><line x1="450" y1="300" x2="755" y2="300"/>
+      </g>
+      <!-- devices -->
+      <use href="#ico-laptop" x="70" y="80"/><text x="70" y="114" text-anchor="middle" font-size="12" font-weight="700">Laptop</text><text x="70" y="128" text-anchor="middle" font-size="11">192.168.1.12</text>
+      <use href="#ico-pc" x="220" y="80"/><text x="220" y="114" text-anchor="middle" font-size="11">192.168.1.26</text>
+      <use href="#ico-pc" x="400" y="80"/><text x="400" y="114" text-anchor="middle" font-size="11">192.168.2.51</text>
+      <use href="#ico-printer" x="500" y="80"/><text x="500" y="114" text-anchor="middle" font-size="11">192.168.2.4</text>
+      <use href="#ico-laptop" x="680" y="80"/><text x="680" y="114" text-anchor="middle" font-size="11">192.168.3.81</text>
+      <use href="#ico-printer" x="830" y="80"/><text x="830" y="114" text-anchor="middle" font-size="12" font-weight="700">Drucker</text><text x="830" y="128" text-anchor="middle" font-size="11">192.168.3.85</text>
+      <use href="#ico-switch" x="145" y="160"/><use href="#ico-switch" x="450" y="160"/><use href="#ico-switch" x="755" y="160"/>
+      <!-- LAN interface labels -->
+      <text x="153" y="232" font-size="11" fill="#c96512" font-weight="600">192.168.1.254</text>
+      <text x="458" y="232" font-size="11" fill="#2f6fdf" font-weight="600">192.168.2.254</text>
+      <text x="763" y="232" font-size="11" fill="#2f8a42" font-weight="600">192.168.3.254</text>
+      <!-- routers -->
+      <g id="r1g"><use href="#ico-router" x="145" y="300"/><text x="145" y="340" text-anchor="middle" font-size="13" font-weight="700">Router 1</text></g>
+      <g id="r2g"><use href="#ico-router" x="450" y="300"/><text x="450" y="340" text-anchor="middle" font-size="13" font-weight="700">Router 2</text></g>
+      <g id="r3g"><use href="#ico-router" x="755" y="300"/><text x="755" y="340" text-anchor="middle" font-size="13" font-weight="700">Router 3</text></g>
+      <!-- WAN labels -->
+      <text x="170" y="290" font-size="11">172.17.0.1</text>
+      <text x="368" y="290" font-size="11">172.17.0.2</text>
+      <text x="475" y="290" font-size="11">172.18.0.1</text>
+      <text x="673" y="290" font-size="11">172.18.0.2</text>
+      <text x="297" y="322" text-anchor="middle" font-size="11" fill="#62625d">WAN 1 · 172.17.0.0/30</text>
+      <text x="602" y="322" text-anchor="middle" font-size="11" fill="#62625d">WAN 2 · 172.18.0.0/30</text>
+      <text x="450" y="385" text-anchor="middle" font-size="11" fill="#62625d">Gestrichelt = Verbindungsnetze zwischen den Routern (je 2 Adressen, Maske 255.255.255.252)</text>
+      <!-- packet -->
+      <g id="packet" style="display:none">
+        <rect x="-26" y="-11" width="52" height="22" rx="6" fill="#ffd34d" stroke="#1d1d1b" stroke-width="1.5"/>
+        <text id="packetText" y="4" text-anchor="middle" font-size="10.5" font-weight="700">Anfrage</text>
+      </g>
+      <g id="drop" style="display:none"><circle r="16" fill="#b3261e"/><path d="M-7-7L7 7M7-7L-7 7" stroke="#fff" stroke-width="3"/></g>
+    </svg>
+
+    <div class="simbar">
+      <button class="btn" id="simBack">◀ Zurück</button>
+      <button class="btn primary" id="simNext">Weiter ▶</button>
+      <button class="btn" id="simReset">↺ Neu starten</button>
+      <label class="hint" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="simFault"> Fehler einbauen: Router 3 fehlt die Route zu LAN 1</label>
+      <div class="stepdots" id="dots"></div>
+    </div>
+    <div class="card explain" id="explain"></div>
+    <div class="grid3" id="rtables"></div>
+  </div>
+</section>
+
+<!-- ======================= GRUNDLAGEN ======================= -->
+<section id="grundlagen">
+  <div class="sec-head"><div class="num">4</div><div><h2>Grundlagen zum Nachlesen</h2>
+  <p class="hint">Dasselbe wie im Podcast, zum Nachschlagen. Die Reihenfolge baut aufeinander auf.</p></div></div>
+  <div class="basics">
+    <div class="card"><h3>1 · IP-Adresse und Netz <span>wie Straße + Hausnummer</span></h3>
+      <p>Jedes Gerät hat eine IP-Adresse aus 4 Zahlen (0–255), z. B. <code>192.168.1.12</code>. Ein Teil davon nennt das <b>Netz</b> (die Straße), der Rest das <b>Gerät</b> (die Hausnummer).</p>
+      <div class="ex-box">Laptop <code>192.168.1.12</code> → Netz <code>192.168.1</code>, Gerät <code>12</code><br>Drucker <code>192.168.3.85</code> → Netz <code>192.168.3</code>, also eine <b>andere Straße</b></div></div>
+    <div class="card"><h3>2 · Subnetzmaske <span>wo ist die Grenze?</span></h3>
+      <p>Die Maske legt fest, wie viel der Adresse zum Netz gehört. <code>255</code> = gehört zum Netz, <code>0</code> = gehört zum Gerät. Kurzform: <b>/Anzahl der Netz-Bits</b>.</p>
+      <table class="tbl"><tr><th>Kurz</th><th>Maske</th><th>nutzbare Geräte</th><th>im Material</th></tr>
+      <tr><td>/8</td><td>255.0.0.0</td><td>ca. 16 Mio.</td><td>15.0.0.0</td></tr>
+      <tr><td>/16</td><td>255.255.0.0</td><td>65 534</td><td>150.32.0.0</td></tr>
+      <tr><td>/24</td><td>255.255.255.0</td><td>254</td><td>alle LANs</td></tr>
+      <tr><td>/30</td><td>255.255.255.252</td><td><b>2</b></td><td>Router-zu-Router</td></tr></table></div>
+    <div class="card"><h3>3 · Netzadresse <span>so heißt die „Straße“</span></h3>
+      <p>Setzt man den Geräte-Teil auf 0, erhält man die <b>Netzadresse</b>. Genau die steht in der Routing-Tabelle als Zielnetz, <b>nie</b> eine Geräte-Adresse.</p>
+      <div class="ex-box"><code>192.168.3.85 /24</code> → <code>192.168.3.0</code><br><code>150.32.255.254 /16</code> → <code>150.32.0.0</code><br><code>172.17.0.2 /30</code> → <code>172.17.0.0</code> (Block aus 4 Adressen: .0 Netz, .1 und .2 Router, .3 Broadcast)</div></div>
+    <div class="card"><h3>4 · Switch oder Router? <span>OSI-Schicht 2 vs. 3</span></h3>
+      <p>Der <b>Switch</b> verbindet Geräte <b>im selben Netz</b> und arbeitet mit MAC-Adressen (Schicht 2). Der <b>Router</b> verbindet <b>verschiedene Netze</b> und arbeitet mit IP-Adressen (Schicht 3).</p>
+      <div class="ex-box">Der Laptop will zum PC <code>192.168.1.26</code>: Das ist dieselbe Straße, nur der Switch ist beteiligt.<br>Der Laptop will zum Drucker <code>192.168.3.85</code>: andere Straße, also braucht es Router.</div></div>
+    <div class="card"><h3>5 · Standardgateway <span>das Tor nach draußen</span></h3>
+      <p>Am PC eingetragen (oder per DHCP): die IP des Routers <b>im eigenen Netz</b>. Der PC kennt nur zwei Fälle: Ist das Ziel im eigenen Netz, geht das Paket direkt hin. Sonst geht es ans Gateway.</p>
+      <div class="ex-box">Laptop: IP <code>192.168.1.12</code>, Maske <code>255.255.255.0</code>, Gateway <code>192.168.1.254</code><br>Gateway falsch oder fehlt → im LAN klappt alles, nach draußen nichts.</div></div>
+    <div class="card"><h3>6 · Routing-Tabelle <span>die Regeln des Routers</span></h3>
+      <p>Jede Zeile: <b>Zielnetz · Maske · Next Hop <i>oder</i> Interface</b>. Kommt ein Paket an, sucht der Router die passende Zeile zur Ziel-IP und leitet es entsprechend weiter.</p>
+      <div class="ex-box">„Für <code>192.168.3.0/24</code> gib das Paket an <code>172.17.0.2</code>.“<br>„Für <code>192.168.1.0/24</code> schick es selbst über <code>192.168.1.254</code> raus.“</div></div>
+    <div class="card"><h3>7 · Direkt oder indirekt? <span>Interface vs. Next Hop</span></h3>
+      <p><b class="d">Direkt</b>: Der Router hat selbst eine IP in diesem Netz („steht mit einem Bein drin“). Eintrag: nur <b>Interface</b> = seine eigene IP dort.<br>
+      <b class="i">Indirekt</b>: Das Netz liegt hinter einem anderen Router. Eintrag: nur <b>Next Hop</b> = IP des <b>Nachbarn auf der gemeinsamen Leitung</b>.</p>
+      <div class="ex-box">Prüftrick: Der Next Hop liegt <b>immer im selben Netz wie eines der eigenen Interfaces</b>. Wenn nicht, ist er falsch.</div></div>
+    <div class="card"><h3>8 · Statisch, dynamisch, Default Route</h3>
+      <p><b>Statisch</b>: per Hand (Packet Tracer: <b>S</b>). <b>Dynamisch</b>: Router tauschen Routen per Protokoll aus (<b>RIP</b>, <b>OSPF</b>) und reagieren auf Ausfälle. Direkt verbundene Netze kommen automatisch (<b>C</b>).</p>
+      <p><b>Default Route</b> <code>0.0.0.0 / 0.0.0.0</code>: gilt für alle Ziele ohne genaueren Eintrag. Passen mehrere Zeilen, gewinnt die mit der <b>längsten Maske</b>.</p>
+      <div class="ex-box">Router zu Hause: Heimnetz direkt, alles andere per Default Route zum Provider.</div></div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3>Das 4-Schritte-Rezept aus dem Skript</h3>
+    <ol style="margin:.3rem 0 0;padding-left:1.3rem">
+      <li>Alle <b>direkt verbundenen</b> Zielnetze eintragen (wo der Router „mit einem Bein steht“).</li>
+      <li>Dazu den Ausgang in die Spalte <b>Interface</b> schreiben, also die eigene IP. Kein Gateway-Eintrag.</li>
+      <li>Alle <b>übrigen</b> Netze des Plans eintragen (indirekt erreichbar).</li>
+      <li>Dazu die Adresse des nächsten Routers in <b>Gateway/Next Hop</b> schreiben. Kein Interface-Eintrag.</li>
+    </ol>
+    <p class="hint" style="margin-bottom:0">Gegenprobe: Anzahl Zeilen = Anzahl <b>aller</b> Netze im Plan, Verbindungsnetze eingeschlossen.</p>
+  </div>
+</section>
+
+<!-- ======================= SELBSTTEST ======================= -->
+<section id="selbsttest">
+  <div class="sec-head"><div class="num">5</div><div><h2>Selbsttest</h2>
+  <p class="hint">Teil A ist die Aufgabe, die die SuS im Team machen: eine Routing-Tabelle für TECHNIX ausfüllen. Teil B ist ein kurzes Quiz.</p></div></div>
+  <div class="card">
+    <h3>A · Routing-Tabelle ausfüllen</h3>
+    <div class="tabs" id="rtabs"></div>
+    <div class="mini" id="selfnet"></div>
+    <div style="overflow-x:auto"><table class="selftable" id="selftable"></table></div>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+      <button class="btn primary" id="checkSelf">Prüfen</button>
+      <button class="btn" id="solveSelf">Lösung zeigen</button>
+      <button class="btn" id="clearSelf">Leeren</button>
+    </div>
+    <div id="selfResult"></div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3>B · Quiz</h3>
+    <div id="bigquiz"></div>
+    <p id="quizscore" class="hint"></p>
+  </div>
+</section>
+
+<!-- ======================= FAQ ======================= -->
+<section id="fragen">
+  <div class="sec-head"><div class="num">6</div><div><h2>Was SuS typischerweise fragen</h2>
+  <p class="hint">Zu jeder Frage gibt es zwei Teile: <b>„So erklärst du es“</b> ist kurz und kann so in die Klasse. <b>„Hintergrund für dich“</b> erklärt, was dahintersteckt, falls jemand nachbohrt.</p></div></div>
+  <div class="faqbar"><input id="faqsearch" type="search" placeholder="Frage suchen, z. B. Gateway, /30, Ping …"><button class="btn" id="faqopen">Alle aufklappen</button></div>
+  <div id="faq"></div>
+</section>
+
+</main>
+
+<script>
+/* ============================================================
+   PODCAST
+   ============================================================ */
+const PODCAST = [
+ {t:"Warum überhaupt Routing?", lines:[
+  ["J","Hallo und willkommen bei Netz im Ohr. Heute geht es um Routing. Ich bin Jana und arbeite seit vielen Jahren als Netzwerkadministratorin."],
+  ["B","Und ich bin Ben, Azubi im ersten Jahr. Ich sag's ehrlich: Bei Routing verstehe ich nur Bahnhof."],
+  ["J","Perfekt, dann fangen wir ganz vorne an. Stell dir eine Firma mit drei Gebäuden vor: Produktion, Verwaltung und Logistik. In jedem Gebäude gibt es ein eigenes Netzwerk, ein LAN."],
+  ["B","LAN heißt Local Area Network, oder? Also die Rechner und Drucker, die per Kabel an einem Switch hängen."],
+  ["J","Genau. Innerhalb eines Gebäudes klappt das super. Der Switch verbindet alle Geräte, die im selben Netz sind. Aber was ist, wenn jemand in der Produktion etwas auf den Drucker in der Logistik schicken will?"],
+  ["B","Dann braucht man ein Kabel zwischen den Gebäuden?"],
+  ["J","Ein Kabel allein reicht nicht. Die drei LANs sind getrennte Netze mit unterschiedlichen Adressbereichen. Man braucht ein Gerät, das zwischen Netzen vermitteln kann. Und das ist der Router."],
+  ["B","Und Routing ist dann das, was der Router macht?"],
+  ["J","Richtig. Routing heißt Wegefindung zwischen Netzen. Der Router entscheidet für jedes Datenpaket, wohin er es als Nächstes schickt."],
+  ["B","So wie ein Postverteilzentrum? Das schaut auf die Adresse und schickt den Brief in die richtige Richtung."],
+  ["J","Sehr gutes Bild. Und genau wie bei der Post kennt kein Verteilzentrum den ganzen Weg. Es weiß nur: Für diese Postleitzahl gebe ich den Brief an jenes Zentrum weiter."]
+ ], quiz:{q:"Welches Gerät verbindet verschiedene Netze miteinander?", o:["Switch","Router","Netzwerkkarte"], c:1, ex:"Der Switch verbindet Geräte im selben Netz. Erst der Router vermittelt zwischen verschiedenen Netzen."}},
+
+ {t:"Adressen, Netze und Subnetzmaske", lines:[
+  ["B","Moment, du hast gesagt: getrennte Netze. Woran erkenne ich denn, ob zwei Geräte im selben Netz sind?"],
+  ["J","An der IP-Adresse und der Subnetzmaske. Nimm den Laptop in der Produktion: 192.168.1.12 mit der Maske 255.255.255.0."],
+  ["B","Und was sagt mir die Maske?"],
+  ["J","Die Maske teilt die Adresse in zwei Teile. Bei 255.255.255.0 gehören die ersten drei Zahlenblöcke zum Netz und der letzte Block zum Gerät. Also: Netzteil 192.168.1, Geräteteil 12."],
+  ["B","Ah, wie Straße und Hausnummer!"],
+  ["J","Genau. Alle Geräte mit 192.168.1 vorne wohnen in derselben Straße. Die Adresse der Straße selbst schreibt man mit einer Null am Ende: 192.168.1.0. Das ist die Netzadresse."],
+  ["B","Und der Drucker in der Logistik hat 192.168.3.85. Also andere Straße, Netz 192.168.3.0."],
+  ["J","Richtig. Und deshalb kann der Laptop den Drucker nicht direkt erreichen. Er muss das Paket an jemanden geben, der den Weg kennt."],
+  ["B","Im Netzplan steht oft Schrägstrich 24. Was heißt das?"],
+  ["J","Das ist die Kurzschreibweise der Maske. 24 Bits der Adresse gehören zum Netz. 255.255.255.0 sind binär genau 24 Einsen. Schrägstrich 30 heißt entsprechend 30 Bits Netzteil, das ist die Maske 255.255.255.252."],
+  ["B","Und wofür braucht man Schrägstrich 30?"],
+  ["J","Für Verbindungen zwischen zwei Routern. Ein Schrägstrich-30-Netz hat nur zwei nutzbare Adressen, eine für jeden Router. So verschwendet man keine Adressen."]
+ ], quiz:{q:"Laptop 192.168.1.12 und Server 192.168.1.200, beide mit Maske 255.255.255.0. Sind sie im selben Netz?", o:["Ja, beide im Netz 192.168.1.0","Nein, die letzte Zahl ist verschieden","Das kann man ohne Router nicht sagen"], c:0, ex:"Bei /24 zählen nur die ersten drei Blöcke. Beide beginnen mit 192.168.1, also selbes Netz. Die letzte Zahl ist nur die „Hausnummer“."}},
+
+ {t:"Das Standardgateway", lines:[
+  ["B","Okay, der Laptop merkt also: Der Drucker ist in einem anderen Netz. Und dann?"],
+  ["J","Dann schickt er das Paket an sein Standardgateway. Das ist die IP-Adresse des Routers in seinem eigenen Netz. Bei TECHNIX ist das 192.168.1.254."],
+  ["B","Das Standardgateway trägt man am PC ein, oder? Neben IP-Adresse und Subnetzmaske."],
+  ["J","Genau, oder er bekommt es automatisch per DHCP. Merksatz: Alles, was nicht in mein eigenes Netz gehört, geht ans Standardgateway."],
+  ["B","Das heißt, der PC selbst muss gar nicht wissen, wo die Logistik ist?"],
+  ["J","Nein. Der PC kennt nur zwei Fälle. Ziel im eigenen Netz: direkt hin. Ziel woanders: ab zum Gateway. Die ganze Wegefindung danach machen die Router."],
+  ["B","Und wenn das Gateway falsch eingetragen ist?"],
+  ["J","Dann erreicht der PC im eigenen Netz noch alles, aber nichts draußen. Das ist übrigens einer der häufigsten Fehler in der Praxis."]
+ ], quiz:{q:"Ein PC erreicht alle Geräte im eigenen Netz, aber nichts außerhalb. Was ist die wahrscheinlichste Ursache?", o:["Das Netzwerkkabel ist defekt","Das Standardgateway fehlt oder ist falsch","Die MAC-Adresse ist doppelt"], c:1, ex:"Bei einem defekten Kabel ginge gar nichts. Wenn nur „draußen“ nicht klappt, findet der PC den Weg zum Router nicht, also liegt es am Gateway."}},
+
+ {t:"Router und Routing-Tabelle", lines:[
+  ["B","Jetzt liegt das Paket bei Router 1. Woher weiß der, wohin damit?"],
+  ["J","Aus seiner Routing-Tabelle. Das ist eine Liste mit Regeln. Jede Zeile sagt: Für dieses Zielnetz mache ich das und das."],
+  ["B","Was steht da genau drin?"],
+  ["J","Das Zielnetz, die Subnetzmaske und dann entweder ein Interface oder ein Next Hop."],
+  ["B","Interface und Next Hop: Das sind genau die Wörter, bei denen ich aussteige."],
+  ["J","Dann ganz langsam. Ein Router hat mehrere Anschlüsse, die nennt man Interfaces. Router 1 hat einen Anschluss ins LAN der Produktion mit der Adresse 192.168.1.254 und einen zur Verwaltung mit 172.17.0.1."],
+  ["B","Der Router hat also mehrere IP-Adressen?"],
+  ["J","Ja, eine pro Netz, in dem er steckt. Man sagt gern: Er steht mit einem Bein in jedem dieser Netze."],
+  ["J","Für Netze, in denen der Router mit einem Bein steht, ist es einfach. Er schickt das Paket über das passende Interface raus, und es ist am Ziel. Das ist eine direkte Verbindung. Da trägt man nur das Interface ein."],
+  ["B","Und für Netze, die weiter weg sind?"],
+  ["J","Die kann er nicht selbst erreichen. Er gibt das Paket an den nächsten Router weiter. Die Adresse dieses Nachbarn heißt Next Hop, also der nächste Sprung. Das ist eine indirekte Verbindung."],
+  ["B","Welche Adresse vom Nachbarn? Router 2 hat ja auch mehrere."],
+  ["J","Super Frage, das ist der Klassiker. Es ist immer die Adresse des Nachbarn auf der gemeinsamen Leitung. Für Router 1 ist das 172.17.0.2, also die Seite von Router 2, die zu Router 1 zeigt."],
+  ["B","Also nicht die eigene Adresse und nicht irgendeine Adresse ganz am Ende des Weges."],
+  ["J","Genau. Der Next Hop muss direkt erreichbar sein, sonst weiß der Router ja wieder nicht, wie er dahin kommt."],
+  ["B","Gibt es ein Rezept, wie man so eine Tabelle ausfüllt?"],
+  ["J","Ja, vier Schritte. Erstens: alle direkt verbundenen Netze eintragen. Zweitens: dazu das eigene Interface. Drittens: alle übrigen Netze im Plan eintragen. Viertens: dazu den Next Hop. Und am Ende zählen: so viele Zeilen wie Netze im Plan, auch die Verbindungsnetze zwischen den Routern."]
+ ], quiz:{q:"Router 1 will ein Paket ins LAN 3 schicken. Welcher Next Hop ist richtig?", o:["172.17.0.1 (eigene Adresse)","172.17.0.2 (Router 2 auf der gemeinsamen Leitung)","192.168.3.254 (Router 3 im LAN 3)"], c:1, ex:"Next Hop ist immer der direkte Nachbar auf der gemeinsamen Leitung. Router 3 kennt Router 1 gar nicht direkt, und die eigene Adresse ergibt keinen Sinn."}},
+
+ {t:"Eine Reise Hop für Hop", lines:[
+  ["B","Kannst du einmal den ganzen Weg durchspielen?"],
+  ["J","Klar. Der Laptop 192.168.1.12 schickt an den Drucker 192.168.3.85. Schritt eins: Der Laptop vergleicht die Netze, merkt, das ist nicht meins, und schickt ans Gateway, also an Router 1."],
+  ["J","Schritt zwei: Router 1 schaut in seine Tabelle. Zielnetz 192.168.3.0? Indirekt, Next Hop 172.17.0.2. Also weiter an Router 2."],
+  ["J","Schritt drei: Router 2 schaut in seine Tabelle. 192.168.3.0? Auch indirekt, Next Hop 172.18.0.2. Weiter an Router 3."],
+  ["J","Schritt vier: Router 3. Das Netz 192.168.3.0 ist bei ihm direkt verbunden. Raus über das Interface 192.168.3.254, und der Drucker hat das Paket."],
+  ["B","Jeder Router entscheidet also nur den nächsten Schritt."],
+  ["J","Genau, Hop für Hop. Und jetzt kommt der wichtigste Punkt: Der Drucker antwortet. Die Antwort muss den ganzen Weg zurück."],
+  ["B","Ach so, dann müssen die Router auch wissen, wo das LAN 1 ist."],
+  ["J","Richtig. Wenn bei Router 3 der Eintrag für 192.168.1.0 fehlt, kommt die Anfrage zwar an, aber die Antwort wird verworfen. Für den Laptop sieht das so aus, als wäre der Drucker nicht erreichbar."],
+  ["B","Gemein. Man denkt, der Hinweg ist kaputt, dabei fehlt der Rückweg."],
+  ["J","Deshalb der Merksatz aus dem Unterricht: Routen müssen in alle Richtungen angelegt sein."],
+  ["B","Noch was: Ändert sich die Adresse unterwegs?"],
+  ["J","Die IP-Adressen von Absender und Ziel bleiben von Anfang bis Ende gleich. Was sich bei jedem Hop ändert, sind die MAC-Adressen, also die Hardware-Adressen für die jeweilige Teilstrecke. Das ist aber eher ein Detail für Fortgeschrittene."]
+ ], quiz:{q:"Ein Ping kommt beim Ziel an, aber der Absender bekommt keine Antwort. Was ist die typische Ursache?", o:["Der Hinweg ist falsch konfiguriert","Auf dem Rückweg fehlt einem Router die Route zum Absender-Netz","Das Ziel hat kein Standardgateway"], c:1, ex:"Wenn die Anfrage ankommt, stimmt der Hinweg. Ein fehlendes Gateway am Ziel wäre zwar auch möglich, typisch im Unterricht ist aber die fehlende Rückroute. Genau das zeigt die Packet-Tracer-Übung."}},
+
+ {t:"Statisch, dynamisch, Default Route", lines:[
+  ["B","Wer schreibt eigentlich diese Tabellen?"],
+  ["J","Zum Teil der Router selbst. Sobald ein Interface eine IP-Adresse hat, trägt er das direkt verbundene Netz automatisch ein. In Packet Tracer steht dann ein C davor, für connected."],
+  ["B","Und die indirekten?"],
+  ["J","Die muss jemand eintragen. Entweder von Hand, das heißt statisches Routing, in Packet Tracer mit S für static. Oder die Router machen es selbst über ein Routing-Protokoll, das ist dynamisches Routing."],
+  ["B","Wie funktioniert das dynamisch?"],
+  ["J","Die Router erzählen sich gegenseitig, welche Netze sie kennen. Bekannte Protokolle sind RIP und OSPF. Fällt eine Leitung aus, merken sie das und suchen einen anderen Weg."],
+  ["B","Warum macht man dann überhaupt noch etwas statisch?"],
+  ["J","In kleinen Netzen ist statisch einfacher, übersichtlicher und sicherer, weil nichts automatisch passiert. In großen Netzen mit vielen Routern wäre die Handarbeit aber kaum zu schaffen. Im Unterricht fangen wir statisch an, weil man da genau versteht, was passiert."],
+  ["B","Und was ist eine Default Route?"],
+  ["J","Die Regel für alles andere. Zielnetz 0.0.0.0 mit Maske 0.0.0.0. Die passt auf jede Adresse und wird genommen, wenn kein genauerer Eintrag passt."],
+  ["B","Wo braucht man die?"],
+  ["J","Zum Beispiel bei Router 1 und Router 3. Die haben nur einen Nachbarn. Statt jedes fremde Netz einzeln einzutragen, sagt man: Alles, was ich nicht kenne, geht zu Router 2. Und dein Router zu Hause macht genau das: Alles, was nicht im Heimnetz ist, geht ins Internet zum Provider."],
+  ["B","Und wenn zwei Einträge passen?"],
+  ["J","Dann gewinnt der genauere, also der mit der längeren Maske. Deshalb verliert die Default Route immer, sobald es einen konkreten Eintrag gibt."]
+ ], quiz:{q:"Was bedeutet der Eintrag 0.0.0.0 mit Maske 0.0.0.0?", o:["Ein ungültiger, leerer Eintrag","Die Default Route: gilt für alle Ziele ohne genaueren Eintrag","Die Adresse des Routers selbst"], c:1, ex:"0.0.0.0/0 passt auf jede Adresse und ist der kürzeste mögliche Treffer. Sie greift nur, wenn nichts Genaueres in der Tabelle steht."}},
+
+ {t:"Packet Tracer und Zusammenfassung", lines:[
+  ["B","Letzte Runde: Was muss ich für die Übung in Packet Tracer wissen?"],
+  ["J","Mit der Taste I bekommst du eine Lupe. Klick damit auf einen Router und wähle Routing Table. Da siehst du die Einträge mit C und S."],
+  ["J","In der Übung fehlt bei Router 2 der Weg zurück ins LAN 1. Der Ping von PC 1 zu PC 3 scheitert deshalb. Im Simulationsmodus sieht man, wie die Antwort bei Router 2 hängen bleibt."],
+  ["B","Und wie behebe ich das?"],
+  ["J","Bei Router 2 unter Config, Routing, Static: Netz 192.168.1.0, Maske 255.255.255.0, Next Hop 194.1.1.1, dann auf Add klicken. Danach klappt der Ping."],
+  ["B","Bei mir ist der erste Ping trotzdem einmal fehlgeschlagen."],
+  ["J","Das ist normal. Beim ersten Mal muss das Gerät erst per ARP herausfinden, welche MAC-Adresse zur IP gehört. Einfach nochmal pingen."],
+  ["B","Und was heißen die Zahlen bei Metric, eins Schrägstrich null?"],
+  ["J","Die erste Zahl ist die administrative Distanz, also wie vertrauenswürdig die Quelle ist. Direkt verbunden ist null, statisch eins. Die zweite Zahl ist die Metrik, die bei dynamischem Routing die Weglänge beschreibt. Für die Übung ist das nicht wichtig."],
+  ["B","Fasst du nochmal alles zusammen?"],
+  ["J","Gerne. Router verbinden Netze. PCs schicken alles Fremde ans Standardgateway. Router entscheiden mit der Routing-Tabelle, Hop für Hop. Direkt verbunden heißt Interface, entfernt heißt Next Hop, und zwar der Nachbar auf der gemeinsamen Leitung. Routen braucht man in beide Richtungen. Statisch per Hand, dynamisch per Protokoll. Und die Default Route ist für den Rest."],
+  ["B","Danke, Jana. Jetzt habe ich sogar Lust auf die Übung."],
+  ["J","Das war Netz im Ohr. Bis zum nächsten Mal!"]
+ ], quiz:{q:"Was bedeutet ein „C“ vor einem Eintrag in der Routing-Tabelle von Packet Tracer?", o:["connected: direkt verbundenes Netz, automatisch eingetragen","Cisco: Herstellereintrag","closed: Route gesperrt"], c:0, ex:"C = connected. Der Router legt den Eintrag selbst an, sobald ein Interface eine IP hat. S wäre eine statische Route von Hand."}}
+];
+
+// flatten
+const items=[]; // {type:'line'|'quiz', ch, sp, t, quiz, el}
+PODCAST.forEach((ch,ci)=>{
+  ch.lines.forEach(l=>items.push({type:'line',ch:ci,sp:l[0],t:l[1]}));
+  items.push({type:'quiz',ch:ci,quiz:ch.quiz});
+});
+
+const tr=document.getElementById('transcript');
+const chapUl=document.getElementById('chapters');
+PODCAST.forEach((ch,ci)=>{
+  const li=document.createElement('li');
+  const b=document.createElement('button');
+  b.innerHTML=`<b>${ci+1}. ${ch.t}</b><br><small>${ch.lines.length} Beiträge + Quizfrage</small>`;
+  b.onclick=()=>{const i=items.findIndex(x=>x.ch===ci); goTo(i,true)};
+  li.appendChild(b); chapUl.appendChild(li); ch.btn=b;
+});
+let lastCh=-1;
+items.forEach((it,i)=>{
+  if(it.ch!==lastCh){lastCh=it.ch;const h=document.createElement('div');h.className='ch-title';h.textContent=`Kapitel ${it.ch+1}: ${PODCAST[it.ch].t}`;tr.appendChild(h);}
+  if(it.type==='line'){
+    const d=document.createElement('div');d.className='line';
+    d.innerHTML=`<div class="who ${it.sp}">${it.sp==='J'?'Jana':'Ben'}</div><div>${it.t}</div>`;
+    d.onclick=()=>goTo(i,true);
+    tr.appendChild(d); it.el=d;
+  } else {
+    const d=document.createElement('div');d.className='quiz';
+    d.innerHTML=`<div class="q">🧠 Zwischenfrage: ${it.quiz.q}</div><div class="opts"></div><div class="ex"></div>`;
+    const opts=d.querySelector('.opts');
+    it.quiz.o.forEach((o,oi)=>{
+      const b=document.createElement('button');b.textContent=o;
+      b.onclick=()=>{
+        if(d.dataset.done) return;
+        d.dataset.done=1;
+        opts.querySelectorAll('button').forEach((x,xi)=>{ if(xi===it.quiz.c) x.classList.add('right'); else if(xi===oi) x.classList.add('wrong'); });
+        d.querySelector('.ex').innerHTML=(oi===it.quiz.c?'✅ Richtig! ':'❌ Nicht ganz. ')+it.quiz.ex;
+        if(waitingQuiz===i){ waitingQuiz=-1; setTimeout(()=>goTo(i+1,true),1800); }
+      };
+      opts.appendChild(b);
+    });
+    tr.appendChild(d); it.el=d;
+  }
+});
+
+const synth=window.speechSynthesis;
+const hasSpeech=!!synth && typeof SpeechSynthesisUtterance!=='undefined';
+if(!hasSpeech){document.getElementById('speechwarn').style.display='block';}
+let vJ=null,vB=null;
+function pickVoices(){
+  if(!hasSpeech) return;
+  const all=synth.getVoices().filter(v=>(v.lang||'').toLowerCase().startsWith('de'));
+  const fem=['anna','petra','helena','katja','marlene','vicki','hedda','sandy','shelley','flo','google deutsch','amala','louisa','seraphina'];
+  const mal=['markus','yannick','martin','viktor','stefan','hans','conrad','killian','eddy','reed','rocko','jonas','florian'];
+  const find=list=>all.find(v=>list.some(n=>v.name.toLowerCase().includes(n)));
+  vJ=find(fem)||all[0]||null;
+  vB=find(mal)||all.find(v=>v!==vJ)||vJ;
+  document.getElementById('voiceinfo').textContent = all.length
+    ? `Stimmen: Jana = ${vJ?vJ.name:'Standard'}, Ben = ${vB?vB.name:'Standard'}${vJ===vB?' (nur eine deutsche Stimme gefunden, Ben spricht etwas tiefer)':''}`
+    : 'Keine deutsche Stimme gefunden. Der Browser liest mit der Standardstimme vor.';
+}
+if(hasSpeech){pickVoices(); synth.onvoiceschanged=pickVoices;}
+
+function sayText(t){
+  return t.replace(/\b(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\b/g,'$1 Punkt $2 Punkt $3 Punkt $4')
+          .replace(/\bOSPF\b/g,'O S P F').replace(/\bDHCP\b/g,'D H C P').replace(/\bRIP\b/g,'Rip')
+          .replace(/\bPC\b/g,'P C').replace(/\bMAC\b/g,'Mäck').replace(/\bLAN\b/g,'Lan').replace(/\bLANs\b/g,'Lans');
+}
+function sentences(t){ return t.match(/[^.!?:]+[.!?:]*/g)?.map(s=>s.trim()).filter(Boolean) || [t]; }
+
+let cur=0, playing=false, runId=0, waitingQuiz=-1;
+const playBtn=document.getElementById('playBtn');
+function setPlaying(p){playing=p;playBtn.textContent=p?'⏸ Pause':'▶ Abspielen';}
+function highlight(i){
+  items.forEach(x=>x.el.classList.remove('now'));
+  const it=items[i]; if(!it) return;
+  it.el.classList.add('now');
+  PODCAST.forEach((c,ci)=>c.btn.classList.toggle('on',ci===it.ch));
+  const top=it.el.offsetTop-tr.offsetTop-tr.clientHeight/3;
+  tr.scrollTo({top,behavior:'smooth'});
+}
+function goTo(i,play){
+  if(i<0) i=0;
+  if(i>=items.length){stop();return;}
+  cur=i; runId++; waitingQuiz=-1;
+  if(hasSpeech) synth.cancel();
+  highlight(i);
+  if(play && hasSpeech){ setPlaying(true); speakItem(i,runId); } else if(play && !hasSpeech){ setPlaying(false); }
+}
+function stop(){runId++; if(hasSpeech) synth.cancel(); setPlaying(false); waitingQuiz=-1;}
+function speakItem(i,my){
+  if(my!==runId) return;
+  if(i>=items.length){setPlaying(false);return;}
+  cur=i; highlight(i);
+  const it=items[i];
+  if(it.type==='quiz'){
+    if(document.getElementById('stopQuiz').checked && !it.el.dataset.done){
+      waitingQuiz=i; setPlaying(false);
+      speakChunks(['Kurze Zwischenfrage. Beantworte sie, dann geht es weiter.'],0,vJ,1.05,my,()=>{});
+      return;
+    }
+    return speakItem(i+1,my);
+  }
+  const v=it.sp==='J'?vJ:vB;
+  const pitch=(it.sp==='B' && vJ===vB)?0.8:1;
+  speakChunks(sentences(sayText(it.t)),0,v,pitch,my,()=>speakItem(i+1,my));
+}
+function speakChunks(chs,k,voice,pitch,my,done){
+  if(my!==runId) return;
+  if(k>=chs.length){done();return;}
+  const u=new SpeechSynthesisUtterance(chs[k]);
+  u.lang='de-DE'; if(voice) u.voice=voice; u.pitch=pitch;
+  u.rate=parseFloat(document.getElementById('rate').value);
+  u.onend=()=>{ if(my===runId) speakChunks(chs,k+1,voice,pitch,my,done); };
+  u.onerror=(e)=>{ if(my===runId && e.error!=='interrupted' && e.error!=='canceled') speakChunks(chs,k+1,voice,pitch,my,done); };
+  synth.speak(u);
+}
+playBtn.onclick=()=>{
+  if(!hasSpeech) return;
+  if(playing){stop();} else {goTo(cur,true);}
+};
+document.getElementById('prevBtn').onclick=()=>goTo(cur-1,playing);
+document.getElementById('nextBtn').onclick=()=>goTo(cur+1,playing);
+highlight(0);
+
+/* ============================================================
+   INFOGRAFIK DRUCK
+   ============================================================ */
+document.getElementById('printInfo').onclick=()=>{
+  document.body.classList.add('print-info'); window.print();
+  setTimeout(()=>document.body.classList.remove('print-info'),500);
+};
+
+/* ============================================================
+   NETZDATEN (TECHNIX)
+   ============================================================ */
+const NETS=[
+  {net:'192.168.1.0',mask:'255.255.255.0',name:'LAN 1'},
+  {net:'192.168.2.0',mask:'255.255.255.0',name:'LAN 2'},
+  {net:'192.168.3.0',mask:'255.255.255.0',name:'LAN 3'},
+  {net:'172.17.0.0',mask:'255.255.255.252',name:'WAN 1'},
+  {net:'172.18.0.0',mask:'255.255.255.252',name:'WAN 2'}
+];
+const RT={ // type d=direkt (addr=Interface), i=indirekt (addr=Next Hop)
+ 1:[['d','192.168.1.254'],['i','172.17.0.2'],['i','172.17.0.2'],['d','172.17.0.1'],['i','172.17.0.2']],
+ 2:[['i','172.17.0.1'],['d','192.168.2.254'],['i','172.18.0.2'],['d','172.17.0.2'],['d','172.18.0.1']],
+ 3:[['i','172.18.0.1'],['i','172.18.0.1'],['d','192.168.3.254'],['i','172.18.0.1'],['d','172.18.0.2']]
+};
+const IFACES={1:['192.168.1.254','172.17.0.1'],2:['192.168.2.254','172.17.0.2','172.18.0.1'],3:['192.168.3.254','172.18.0.2']};
+
+/* ============================================================
+   PAKETREISE
+   ============================================================ */
+const P={L:[70,92],SW1:[145,160],R1:[145,300],R2:[450,300],R3:[755,300],SW3:[755,160],D:[830,92]};
+const REQ={src:'192.168.1.12',dst:'192.168.3.85'}, REP={src:'192.168.3.85',dst:'192.168.1.12'};
+const STEPS=[
+ {title:'Start: Der Laptop will drucken', path:null, at:P.L, lbl:REQ, kind:'req',
+  text:'Der Laptop in der Produktion (LAN 1) möchte ein Dokument an den Drucker in der Logistik (LAN 3) schicken. Auf dem Paket stehen Absender- und Ziel-IP. Diese beiden Adressen bleiben auf dem ganzen Weg gleich.'},
+ {title:'① Laptop: „Nicht mein Netz → ans Gateway“', path:[P.L,P.SW1,P.R1], lbl:REQ, kind:'req',
+  text:'Der Laptop vergleicht mit seiner Maske 255.255.255.0: Er selbst ist in <b>192.168.1</b>.0, das Ziel in <b>192.168.3</b>.0. Das ist ein anderes Netz. Also schickt er das Paket an sein <b>Standardgateway 192.168.1.254</b>, das ist Router 1. Der Switch reicht es nur durch.'},
+ {title:'② Router 1: indirekt → Next Hop 172.17.0.2', path:[P.R1,P.R2], router:1, row:2, lbl:REQ, kind:'req',
+  text:'Router 1 sucht in seiner Tabelle das Zielnetz <b>192.168.3.0</b>. Er steht dort nicht „mit einem Bein drin“, die Route ist also <b>indirekt</b>. Er gibt das Paket an seinen Nachbarn auf der gemeinsamen Leitung: <b>172.17.0.2</b> (Router 2).'},
+ {title:'③ Router 2: indirekt → Next Hop 172.18.0.2', path:[P.R2,P.R3], router:2, row:2, lbl:REQ, kind:'req',
+  text:'Router 2 kennt den ganzen Weg auch nicht. Er weiß nur: Für <b>192.168.3.0</b> geht es weiter an <b>172.18.0.2</b> (Router 3). Jeder Router entscheidet nur den <b>nächsten Hop</b>.'},
+ {title:'④ Router 3: direkt verbunden → raus über 192.168.3.254', path:[P.R3,P.SW3,P.D], router:3, row:2, lbl:REQ, kind:'req',
+  text:'Router 3 hat selbst eine IP in <b>192.168.3.0</b>, die Route ist also <b>direkt</b>. Er schickt das Paket über sein Interface <b>192.168.3.254</b> ins LAN 3, und der Drucker hat es. 🎉 Der Hinweg ist geschafft.'},
+ {title:'⑤ Drucker antwortet: „Nicht mein Netz → ans Gateway“', path:[P.D,P.SW3,P.R3], lbl:REP, kind:'rep',
+  text:'Jetzt kommt die <b>Antwort</b>, zum Beispiel die Bestätigung oder ein Ping-Reply. Absender und Ziel sind vertauscht. Der Drucker merkt: 192.168.1.12 liegt nicht in meinem Netz, also schickt er das Paket an sein Gateway <b>192.168.3.254</b>.'},
+ {title:'⑥ Router 3: indirekt → Next Hop 172.18.0.1', path:[P.R3,P.R2], router:3, row:0, lbl:REP, kind:'rep', faultStop:true, faultTitle:'⑥ Router 3: kein passender Eintrag → Paket verworfen',
+  text:'Router 3 sucht <b>192.168.1.0</b>. Das Netz ist indirekt, also gibt er das Paket an <b>172.18.0.1</b> (Router 2) weiter.',
+  faultText:'Router 3 sucht <b>192.168.1.0</b> und findet <b>keinen Eintrag</b> und keine Default Route. Das Paket wird <b>verworfen</b>. ❌<br><br>Für den Laptop sieht es so aus, als sei der Drucker nicht erreichbar, obwohl die Anfrage angekommen ist! Genau das passiert in der Packet-Tracer-Übung bei Router 2. Merksatz: <b>Routen müssen in alle Richtungen angelegt sein.</b><br><span class="hint">Lösung: Bei Router 3 die Route 192.168.1.0 / 255.255.255.0 → 172.18.0.1 eintragen oder eine Default Route 0.0.0.0/0 → 172.18.0.1.</span>'},
+ {title:'⑦ Router 2: indirekt → Next Hop 172.17.0.1', path:[P.R2,P.R1], router:2, row:0, lbl:REP, kind:'rep',
+  text:'Router 2: Für <b>192.168.1.0</b> geht es an <b>172.17.0.1</b> (Router 1).'},
+ {title:'⑧ Router 1: direkt → Antwort ist zurück', path:[P.R1,P.SW1,P.L], router:1, row:0, lbl:REP, kind:'rep',
+  text:'Router 1 ist mit <b>192.168.1.0</b> direkt verbunden und stellt die Antwort über <b>192.168.1.254</b> zu. ✅ Hin- und Rückweg funktionieren. Das war ein Paket, das insgesamt <b>6 Router-Entscheidungen</b> gebraucht hat.'}
+];
+let step=0, animId=0;
+const pkt=document.getElementById('packet'), pktT=document.getElementById('packetText'), drop=document.getElementById('drop');
+const fault=document.getElementById('simFault');
+const explain=document.getElementById('explain'), dots=document.getElementById('dots');
+STEPS.forEach((s,i)=>{const sp=document.createElement('span');if(s.kind==='rep')sp.classList.add('reply');dots.appendChild(sp);});
+
+function buildRTables(){
+  const box=document.getElementById('rtables'); box.innerHTML='';
+  [1,2,3].forEach(r=>{
+    const c=document.createElement('div'); c.className='card rtcard'; c.id='rtc'+r;
+    let h=`<h3>Router ${r} <span class="pill">${RT[r].filter(x=>x[0]==='d').length}× direkt</span></h3><table class="rt"><tr><th>Zielnetz</th><th>Maske</th><th>Weg</th></tr>`;
+    NETS.forEach((n,ni)=>{
+      const [t,a]=RT[r][ni];
+      const gone = fault.checked && r===3 && ni===0;
+      h+=`<tr id="rt${r}-${ni}" class="${gone?'gone':''}"><td>${n.net}</td><td>/${n.mask.endsWith('252')?30:24}</td><td>${gone?'<b>fehlt!</b>':(t==='d'?`<span class="d">direkt</span> · IF ${a}`:`<span class="i">→ NH</span> ${a}`)}</td></tr>`;
+    });
+    h+='</table>'; c.innerHTML=h; box.appendChild(c);
+  });
+}
+function setPacket(xy,lbl,kind){
+  pkt.style.display=''; pkt.setAttribute('transform',`translate(${xy[0]},${xy[1]-18})`);
+  pktT.textContent=kind==='rep'?'Antwort':'Anfrage';
+  pkt.querySelector('rect').setAttribute('fill',kind==='rep'?'#d9c2f0':'#ffd34d');
+}
+function animate(path,kind,cb){
+  const my=++animId;
+  const segs=[];let total=0;
+  for(let i=0;i<path.length-1;i++){const a=path[i],b=path[i+1];const len=Math.hypot(b[0]-a[0],b[1]-a[1]);segs.push({a,b,len});total+=len;}
+  const dur=Math.max(700,total*3.2); const t0=performance.now();
+  function frame(now){
+    if(my!==animId) return;
+    let p=Math.min(1,(now-t0)/dur); p=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+    let d=p*total;
+    for(const s of segs){ if(d<=s.len||s===segs[segs.length-1]){const f=s.len?Math.min(1,d/s.len):1; setPacket([s.a[0]+(s.b[0]-s.a[0])*f,s.a[1]+(s.b[1]-s.a[1])*f],null,kind); break;} d-=s.len; }
+    if(p<1) requestAnimationFrame(frame); else cb&&cb();
+  }
+  requestAnimationFrame(frame);
+}
+function renderStep(anim){
+  const s=STEPS[step];
+  buildRTables();
+  drop.style.display='none';
+  [...dots.children].forEach((d,i)=>d.classList.toggle('done',i<=step));
+  const isFault = fault.checked && s.faultStop;
+  if(s.router){
+    document.getElementById('rtc'+s.router).classList.add('active');
+    document.getElementById(`rt${s.router}-${s.row}`).classList.add('hit');
+  }
+  const lbl=s.lbl;
+  explain.innerHTML=`<h3>${isFault?s.faultTitle:s.title}${isFault?' <span class="pill" style="background:var(--bads);color:var(--bad)">Fehler!</span>':''}</h3>
+   <p>${isFault?s.faultText:s.text}</p>
+   <div class="label-box"><span>Absender-IP</span><b>${lbl.src}</b><span>Ziel-IP</span><b>${lbl.dst}</b></div>`;
+  if(isFault){
+    animId++; const at=s.path[0]; setPacket(at,null,s.kind);
+    drop.style.display=''; drop.setAttribute('transform',`translate(${at[0]+34},${at[1]-30})`);
+  } else if(!s.path){ animId++; setPacket(s.at,null,s.kind); }
+  else if(anim){ setPacket(s.path[0],null,s.kind); animate(s.path,s.kind); }
+  else { animId++; setPacket(s.path[s.path.length-1],null,s.kind); }
+  document.getElementById('simBack').disabled=step===0;
+  document.getElementById('simNext').disabled= step===STEPS.length-1 || isFault;
+}
+document.getElementById('simNext').onclick=()=>{ if(step<STEPS.length-1){step++;renderStep(true);} };
+document.getElementById('simBack').onclick=()=>{ if(step>0){step--;renderStep(false);} };
+document.getElementById('simReset').onclick=()=>{step=0;renderStep(false);};
+fault.onchange=()=>renderStep(false);
+renderStep(false);
+
+/* ============================================================
+   SELBSTTEST A: Tabelle
+   ============================================================ */
+let selR=1;
+const rtabs=document.getElementById('rtabs');
+[1,2,3].forEach(r=>{const b=document.createElement('button');b.className='btn'+(r===1?' on':'');b.textContent='Router '+r;b.onclick=()=>{selR=r;[...rtabs.children].forEach((x,i)=>x.classList.toggle('on',i===r-1));buildSelf();};rtabs.appendChild(b);});
+// Mini-Netzplan
+(function(){const c=document.getElementById('netsvg').cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(e=>{ if(e.id==='packet'||e.id==='drop') e.remove(); else e.removeAttribute('id');});document.getElementById('selfnet').appendChild(c);})();
+function buildSelf(){
+  const t=document.getElementById('selftable');
+  let h=`<tr><th>Zielnetzwerk</th><th>Netzmaske</th><th>Art</th><th>Interface bzw. Next Hop</th></tr>`;
+  NETS.forEach((n,i)=>{
+    h+=`<tr id="sr${i}"><td class="mono">${n.net}<br><span class="hint">${n.name}</span></td>
+    <td><select id="sm${i}"><option value="">– wählen –</option><option>255.255.255.0</option><option>255.255.255.252</option><option>255.255.0.0</option></select></td>
+    <td><select id="st${i}"><option value="">– wählen –</option><option value="d">direkt (Interface)</option><option value="i">indirekt (Next Hop)</option></select></td>
+    <td><input id="sa${i}" placeholder="z. B. 172.17.0.2" autocomplete="off"><div class="fb" id="sf${i}"></div></td></tr>`;
+  });
+  t.innerHTML=h; document.getElementById('selfResult').innerHTML='';
+}
+function checkSelf(){
+  let ok=0;
+  NETS.forEach((n,i)=>{
+    const [t,a]=RT[selR][i];
+    const m=document.getElementById('sm'+i).value, ty=document.getElementById('st'+i).value, ad=document.getElementById('sa'+i).value.trim();
+    const row=document.getElementById('sr'+i), fb=document.getElementById('sf'+i);
+    let msg='';
+    if(m!==n.mask) msg = m? (n.mask.endsWith('252')?'Maske: Das ist ein Verbindungsnetz zwischen zwei Routern (/30).':'Maske: Die LANs sind /24.') : 'Maske fehlt.';
+    else if(ty!==t) msg = t==='d' ? 'Art: Router '+selR+' hat selbst eine IP in diesem Netz, steht also „mit einem Bein drin“ → direkt.' : 'Art: Router '+selR+' hat keine eigene IP in diesem Netz → indirekt über einen Nachbarn.';
+    else if(ad!==a){
+      if(t==='d') msg='Bei „direkt“ kommt die <b>eigene</b> IP des Routers in diesem Netz hinein.';
+      else if(IFACES[selR].includes(ad)) msg='Das ist eine eigene Adresse von Router '+selR+'. An sich selbst kann er das Paket nicht weitergeben. Gesucht ist der Nachbar.';
+      else if(!ad) msg='Adresse fehlt.';
+      else msg='Ist das wirklich der <b>direkte Nachbar auf der gemeinsamen Leitung</b>? Der Next Hop muss im selben Netz liegen wie ein eigenes Interface.';
+    }
+    row.className = msg?'badrow':'okrow'; fb.innerHTML=msg; if(!msg) ok++;
+  });
+  document.getElementById('selfResult').innerHTML = ok===5
+    ? '<div class="good">✅ Alle 5 Zeilen richtig! Genau so sieht die Lösung für die Teamaufgabe aus.</div>'
+    : `<div class="tip">${ok} von 5 Zeilen richtig. Die Hinweise stehen direkt in den Zeilen. Genau diese Hinweise kannst du morgen auch den SuS geben.</div>`;
+}
+document.getElementById('checkSelf').onclick=checkSelf;
+document.getElementById('solveSelf').onclick=()=>{NETS.forEach((n,i)=>{const [t,a]=RT[selR][i];document.getElementById('sm'+i).value=n.mask;document.getElementById('st'+i).value=t;document.getElementById('sa'+i).value=a;});checkSelf();};
+document.getElementById('clearSelf').onclick=buildSelf;
+buildSelf();
+
+/* ============================================================
+   SELBSTTEST B: Quiz
+   ============================================================ */
+const QUIZ=[
+ {q:'Was ist die Hauptaufgabe eines Routers?',o:['Geräte im selben Netz verbinden','Pakete zwischen verschiedenen Netzen weiterleiten','IP-Adressen an PCs verteilen'],c:1,ex:'Geräte im selben Netz verbindet der Switch, IP-Adressen verteilt DHCP (das kann der Router zwar zusätzlich, ist aber nicht Routing).'},
+ {q:'PC 192.168.2.94/24 schickt an den Drucker 192.168.2.4/24. Wohin geht das Paket zuerst?',o:['Direkt zum Drucker (über den Switch)','An das Standardgateway 192.168.2.254','An Router 1'],c:0,ex:'Beide liegen in 192.168.2.0, es ist also dasselbe Netz. Ein Router ist gar nicht beteiligt.'},
+ {q:'Welches Zielnetz gehört in die Tabelle, um den Laptop 192.168.3.81/24 zu erreichen?',o:['192.168.3.81','192.168.3.0','192.168.0.0'],c:1,ex:'In der Tabelle stehen Netzadressen (Host-Teil = 0), keine einzelnen Geräte.'},
+ {q:'Router 2 will ein Paket ins LAN 3 schicken. Next Hop?',o:['172.18.0.1','172.18.0.2','192.168.3.254'],c:1,ex:'172.18.0.1 ist Router 2 selbst. Der Nachbar auf der Leitung WAN 2 ist Router 3 mit 172.18.0.2.'},
+ {q:'Welche Maske gehört zu /30?',o:['255.255.255.0','255.255.255.252','255.255.0.0'],c:1,ex:'30 Einsen: 8+8+8+6 → letzter Block 11111100 = 252. Das ergibt 4 Adressen, davon 2 nutzbar.'},
+ {q:'Wie viele Zeilen hat die Tabelle von Router 1 bei TECHNIX (ohne Default Route)?',o:['2','3','5'],c:2,ex:'Ein Eintrag pro Netz im Plan: 3 LANs + 2 WAN-Verbindungen = 5. Die WAN-Netze werden gern vergessen.'},
+ {q:'Bei einem direkt verbundenen Netz trägt man ein …',o:['… nur das Interface (eigene IP)','… nur den Next Hop','… beides'],c:0,ex:'Direkt heißt: kein weiterer Router dazwischen, also gibt es keinen Next Hop.'},
+ {q:'Ping kommt bei PC 3 an, PC 1 bekommt aber keine Antwort. Typische Ursache im Unterricht?',o:['Kabel defekt','Ein Router auf dem Rückweg kennt das Netz von PC 1 nicht','PC 3 ist ausgeschaltet'],c:1,ex:'Die Anfrage kam ja an, also stimmen Kabel und Hinweg. Es fehlt die Rückroute.'},
+ {q:'Was ist kein Routing-Protokoll für dynamisches Routing?',o:['RIP','OSPF','ARP'],c:2,ex:'ARP findet zu einer IP die passende MAC-Adresse im lokalen Netz. Mit Routing hat es nichts zu tun.'},
+ {q:'Ein Router hat einen Eintrag für 192.168.3.0/24 und eine Default Route. Ziel ist 192.168.3.85. Welche Regel gilt?',o:['Die Default Route, weil sie immer passt','192.168.3.0/24, weil sie genauer ist (längere Maske)','Die Zeile, die weiter oben steht'],c:1,ex:'Longest Prefix Match: Der spezifischste Treffer gewinnt, die Reihenfolge der Zeilen ist egal.'}
+];
+let score=0,answered=0;
+const bq=document.getElementById('bigquiz');
+QUIZ.forEach((qq,qi)=>{
+  const d=document.createElement('div');d.className='quiz';
+  d.innerHTML=`<div class="q">${qi+1}. ${qq.q}</div><div class="opts"></div><div class="ex"></div>`;
+  const opts=d.querySelector('.opts');
+  qq.o.forEach((o,oi)=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>{
+    if(d.dataset.done)return;d.dataset.done=1;answered++;if(oi===qq.c)score++;
+    opts.querySelectorAll('button').forEach((x,xi)=>{if(xi===qq.c)x.classList.add('right');else if(xi===oi)x.classList.add('wrong');});
+    d.querySelector('.ex').innerHTML=(oi===qq.c?'✅ ':'❌ ')+qq.ex;
+    document.getElementById('quizscore').textContent=`${score} von ${answered} richtig`+(answered===QUIZ.length?(score>=8?'. Du bist bereit für morgen! 💪':'. Schau dir die markierten Fragen nochmal im Podcast oder in den Grundlagen an.'):'');
+  };opts.appendChild(b);});
+  bq.appendChild(d);
+});
+
+/* ============================================================
+   FAQ
+   ============================================================ */
+const FAQ=[
+ {g:'Grundverständnis',items:[
+  ['Wozu braucht man Router, wenn es doch Switches gibt?','Ein Switch verbindet Geräte im <b>selben</b> Netz. Sobald zwei <b>verschiedene</b> Netze miteinander reden sollen, braucht man einen Router.','Switch = OSI-Schicht 2, arbeitet mit MAC-Adressen. Router = Schicht 3, arbeitet mit IP-Adressen. Netze trennt man bewusst: für Ordnung (Abteilungen, Gebäude), Sicherheit (man kann zwischen Netzen filtern) und weniger Broadcast-Verkehr.'],
+  ['Ist meine Fritzbox zu Hause auch ein Router?','Ja. Sie verbindet dein Heimnetz mit dem Internet. Alles, was nicht ins Heimnetz gehört, schickt sie zum Provider.','Ein Heimrouter ist ein Kombigerät: Router + kleiner Switch + WLAN-Access-Point + DHCP-Server + NAT, oft auch Modem. Routing-technisch hat er nur zwei Einträge: das Heimnetz (direkt) und eine Default Route zum Provider.'],
+  ['Kennt der Router den ganzen Weg bis zum Ziel?','Nein. Jeder Router kennt nur den <b>nächsten Schritt</b>, also an wen er das Paket weitergibt. Wie bei der Post.','Man nennt das Hop-by-Hop-Routing. Jeder Router trifft seine Entscheidung neu und unabhängig vom vorherigen. Deshalb müssen alle Tabellen auf dem Weg zusammenpassen.'],
+  ['Auf welcher OSI-Schicht arbeitet ein Router?','Auf Schicht 3, der Vermittlungsschicht (Network Layer). Dort sind die IP-Adressen.','Der Router packt den ankommenden Ethernet-Rahmen (Schicht 2) aus, schaut ins IP-Paket (Schicht 3) und packt es für die nächste Teilstrecke in einen neuen Rahmen mit neuen MAC-Adressen.'],
+  ['Kann ein Router mit mehr als zwei Netzen verbunden sein?','Ja. Router 2 bei TECHNIX ist mit drei Netzen verbunden: LAN 2, WAN 1 und WAN 2. Er hat deshalb auch drei IP-Adressen.','Ein Router hat so viele Interfaces, wie er Anschlüsse hat (oder virtuelle Sub-Interfaces bei VLANs). Pro Interface gibt es eine IP und einen direkten Eintrag in der Tabelle.']
+ ]},
+ {g:'Adressen und Masken',items:[
+  ['Warum steht beim Zielnetz eine 0 am Ende?','Weil das die <b>Netzadresse</b> ist, also der Name des ganzen Netzes. Nicht ein einzelnes Gerät.','Netzadresse = alle Host-Bits 0. Bei /24 ist das die letzte Zahl (192.168.1.0), bei /16 die letzten zwei (150.32.0.0), bei /8 die letzten drei (15.0.0.0). Man berechnet sie mit IP UND Maske.'],
+  ['Warum hat ein Router mehrere IP-Adressen?','Weil er in mehreren Netzen gleichzeitig steckt. Für jedes Netz braucht er eine eigene Adresse aus diesem Netz.','Bildlich: Er steht mit einem Bein in jedem Netz. Jedes „Bein“ (Interface) bekommt eine IP aus dem jeweiligen Netz, sonst könnten die Geräte dort ihn nicht erreichen.'],
+  ['Was bedeutet /30, und warum nimmt man das zwischen Routern?','/30 = Maske 255.255.255.252. Das Netz hat nur <b>2 nutzbare Adressen</b>, also genau eine für jeden der beiden Router.','4 Adressen pro Block: z. B. 172.17.0.0 (Netz), .1 (Router 1), .2 (Router 2), .3 (Broadcast). So verschwendet man keine Adressen für eine reine Punkt-zu-Punkt-Leitung. Rechnung: 32 − 30 = 2 Host-Bits → 2² − 2 = 2.'],
+  ['Warum endet die Router-IP oft auf .254 oder .1?','Das ist nur eine Gewohnheit. Man nimmt die erste oder letzte Adresse, damit man den Router leicht erkennt. Erlaubt ist jede freie Adresse im Netz.','Wichtig ist nur: Sie muss im richtigen Netz liegen und bei den PCs genau so als Standardgateway eingetragen sein.'],
+  ['Was ist der Unterschied zwischen Standardgateway und Next Hop?','Beide heißen „an wen gebe ich das Paket weiter“. Das <b>Standardgateway</b> trägt man am <b>PC</b> ein, den <b>Next Hop</b> in der Tabelle des <b>Routers</b>.','Im Skript heißt die Spalte deshalb „Gateway / Next Hop“. Das Standardgateway des PCs ist im Grunde dessen Default Route (0.0.0.0/0 → Router-IP). Unter Windows sieht man das mit <code>route print</code>.']
+ ]},
+ {g:'Routing-Tabelle ausfüllen',items:[
+  ['Warum gibt es bei „direkt“ keinen Next Hop?','Weil kein weiterer Router dazwischen ist. Wenn der Router das Paket über dieses Interface rausschickt, ist es schon im Zielnetz.','Der Router stellt das Paket dann selbst zu: Per ARP ermittelt er die MAC-Adresse des Zielgeräts und schickt den Rahmen direkt dorthin.'],
+  ['Welche Adresse kommt als Next Hop rein? Router 2 hat doch drei.','Immer die Adresse des Nachbarn <b>auf der gemeinsamen Leitung</b>, also die Seite des Nachbarn, die zu mir zeigt.','Prüftrick: Der Next Hop liegt immer im selben Netz wie eines der eigenen Interfaces. Für Router 1 ist das WAN 1 (172.17.0.0/30), deshalb kommt 172.17.0.2 hinein und nicht 172.18.0.1 oder 192.168.2.254.'],
+  ['Muss ich die Verbindungsnetze (WAN) auch eintragen?','Ja. In der Aufgabe kommt <b>jedes</b> Netz aus dem Plan in die Tabelle. Bei Router 1 ist WAN 2 zum Beispiel indirekt über 172.17.0.2.','Für den reinen Verkehr zwischen den LANs bräuchte man die fremden WAN-Netze streng genommen nicht. Ohne sie kann man aber z. B. Router 3 nicht direkt anpingen oder verwalten. Im Unterricht gilt: vollständig = alle Netze.'],
+  ['Muss ich das eigene LAN auch eintragen?','Ja, als direkten Eintrag mit dem Interface. In Packet Tracer passiert das automatisch (C-Eintrag).','Sobald ein Interface eine IP hat und aktiv ist („no shutdown“), legt der Router den Connected-Eintrag selbst an.'],
+  ['Ist die Reihenfolge der Zeilen wichtig?','Nein. Der Router sucht immer den passendsten Eintrag, egal wo er steht. „Direkte zuerst“ ist nur eine Arbeitshilfe zum Ausfüllen.','Das Kriterium ist der Longest Prefix Match, nicht die Position in der Liste.'],
+  ['Was passiert, wenn kein Eintrag passt?','Gibt es eine Default Route, wird sie genommen. Wenn nicht, wird das Paket <b>verworfen</b>.','Der Router schickt dann meist eine ICMP-Meldung „Destination unreachable“ zurück. Am PC sieht man je nach Situation „Zielhost nicht erreichbar“ oder „Zeitüberschreitung“.'],
+  ['Was, wenn zwei Einträge passen?','Dann gewinnt der <b>genauere</b>, also der mit der längeren Maske. Deshalb kommt die Default Route nur zum Zug, wenn nichts anderes passt.','Beispiel: 192.168.3.0/24 und 0.0.0.0/0 passen beide zu 192.168.3.85. /24 ist länger, also gewinnt dieser Eintrag (Longest Prefix Match).']
+ ]},
+ {g:'Fehler und Packet Tracer',items:[
+  ['Der Ping kommt an, aber es gibt keine Antwort. Warum?','Ein Router auf dem <b>Rückweg</b> kennt das Netz des Absenders nicht. Routen müssen in beide Richtungen existieren.','In der Übung <code>Uebung_Routing_sz.pkt</code> fehlt Router 2 die Route zu 192.168.1.0. Im Simulationsmodus sieht man das rote X bei Router 2. Lösung: <code>ip route 192.168.1.0 255.255.255.0 194.1.1.1</code>.'],
+  ['Warum geht der erste Ping nicht, der zweite schon?','Beim ersten Mal muss das Gerät erst herausfinden, welche MAC-Adresse zur IP gehört (ARP). Das kostet einen Versuch.','ARP-Anfragen laufen auf jeder Teilstrecke einmal. Danach stehen die MAC-Adressen im ARP-Cache, und alles läuft sofort. Ein einzelnes Timeout am Anfang ist also kein Fehler.'],
+  ['Was bedeuten C, S und L in der Routing Table?','<b>C</b> = connected (direkt verbunden, automatisch), <b>S</b> = static (von Hand eingetragen).','<b>L</b> = local: die eigene Interface-IP als /32. Gibt es nur in der CLI-Ansicht (<code>show ip route</code>). Außerdem: R = RIP, O = OSPF, S* = statische Default Route.'],
+  ['Was heißt „1/0“ in der Spalte Metric?','Erste Zahl = wie sehr der Router der Quelle vertraut (statisch 1, direkt 0). Zweite Zahl = Weglänge. Für die Übung unwichtig.','Administrative Distanz / Metrik. AD: connected 0, static 1, OSPF 110, RIP 120. Kennt ein Router dasselbe Netz aus mehreren Quellen, gewinnt die kleinste AD. Die Metrik vergleicht Wege innerhalb eines Protokolls (bei RIP z. B. die Anzahl der Hops).'],
+  ['Wie trage ich in Packet Tracer eine statische Route ein?','Router anklicken → Reiter <b>Config</b> → <b>Routing → Static</b> → Network, Mask, Next Hop eintragen → <b>Add</b>.','CLI: <code>enable</code> → <code>configure terminal</code> → <code>ip route &lt;Zielnetz&gt; &lt;Maske&gt; &lt;Next Hop&gt;</code> → <code>end</code> → kontrollieren mit <code>show ip route</code>. Mit <code>no ip route …</code> löscht man sie wieder.'],
+  ['Wie sehe ich in Packet Tracer die Routing-Tabelle?','Taste <b>I</b> drücken (Inspect-Lupe), auf den Router klicken, <b>Routing Table</b> wählen.','Alternativ im CLI-Tab <code>show ip route</code>. Im Simulationsmodus kann man ein Paket anklicken und sieht pro Gerät, was mit ihm passiert ist.']
+ ]},
+ {g:'Weiterführend (falls jemand nachbohrt)',items:[
+  ['Ist statisch oder dynamisch besser?','Kommt drauf an. Für kleine, feste Netze ist statisch einfach und sicher. Große Netze, die sich ändern, routet man dynamisch.','Statisch: keine Protokoll-Last, volle Kontrolle, aber bei Ausfällen keine automatische Umleitung, und jede Änderung ist Handarbeit. Dynamisch: passt sich selbst an, ist aber komplexer zu konfigurieren und abzusichern. In der Praxis wird oft beides kombiniert, z. B. dynamisch im Kern und statische Default Route am Rand.'],
+  ['Was sind RIP und OSPF?','Zwei Routing-Protokolle, mit denen Router sich gegenseitig ihre Netze mitteilen.','<b>RIP</b>: zählt Hops (max. 15), sehr einfach, aber langsam bei Änderungen und eher veraltet. <b>OSPF</b>: Jeder Router kennt die ganze Topologie und berechnet den besten Weg nach „Kosten“ (meist abhängig von der Bandbreite). Schnell, für große Firmennetze. Im Internet zwischen Providern: <b>BGP</b>.'],
+  ['Funktioniert das Internet auch so?','Im Prinzip ja: lauter Router, die Pakete Hop für Hop weitergeben. Nur viel größer und dynamisch.','Heimrouter: Default Route zum Provider. Provider tauschen untereinander per BGP Hunderttausende Routen aus. Mit <code>tracert</code> (Windows) bzw. <code>traceroute</code> sieht man die Hops bis zu einem Ziel.'],
+  ['Ändert sich die IP-Adresse unterwegs?','Nein, Absender- und Ziel-IP bleiben gleich. Was sich bei jedem Router ändert, sind die MAC-Adressen.','Ausnahme: NAT am Heimrouter ersetzt die private Absender-IP durch die öffentliche. Das ist aber ein eigenes Thema und gehört nicht zum Routing an sich.'],
+  ['Was ist TTL?','Ein Zähler im Paket, den jeder Router um 1 verringert. Bei 0 wird das Paket weggeworfen, damit es nicht ewig im Kreis läuft.','Time To Live, Startwert z. B. 64 oder 128. <code>tracert</code> nutzt das: Es schickt Pakete mit TTL 1, 2, 3 … und jeder Router, bei dem die TTL abläuft, meldet sich zurück.'],
+  ['Was ist NAT, und hat das mit Routing zu tun?','NAT übersetzt private Adressen (192.168.x.x) in die eine öffentliche Adresse des Anschlusses. Das macht der Heimrouter zusätzlich zum Routing.','Private Adressen werden im Internet nicht geroutet. Deshalb „versteckt“ NAT das Heimnetz hinter einer öffentlichen IP. Thema für später, für die Übung nicht nötig.']
+ ]}
+];
+const faq=document.getElementById('faq');
+FAQ.forEach(gr=>{
+  const g=document.createElement('div');g.className='faqgroup';g.innerHTML=`<h3>${gr.g}</h3>`;
+  gr.items.forEach(([q,s,b])=>{
+    const d=document.createElement('details');
+    d.innerHTML=`<summary>${q}</summary><div class="ans"><div class="say"><b>So erklärst du es</b>${s}</div><div class="bg"><b>Hintergrund für dich</b>${b}</div></div>`;
+    g.appendChild(d);
+  });
+  faq.appendChild(g);
+});
+document.getElementById('faqsearch').oninput=e=>{
+  const q=e.target.value.toLowerCase().trim();
+  faq.querySelectorAll('.faqgroup').forEach(g=>{
+    let any=false;
+    g.querySelectorAll('details').forEach(d=>{const hit=!q||d.textContent.toLowerCase().includes(q);d.style.display=hit?'':'none';if(hit)any=true;if(q&&hit)d.open=true;});
+    g.style.display=any?'':'none';
+  });
+};
+let allOpen=false;
+document.getElementById('faqopen').onclick=e=>{allOpen=!allOpen;faq.querySelectorAll('details').forEach(d=>d.open=allOpen);e.target.textContent=allOpen?'Alle zuklappen':'Alle aufklappen';};
+</script>
+</body>
+</html>

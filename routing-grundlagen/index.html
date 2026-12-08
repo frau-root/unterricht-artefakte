@@ -80,6 +80,9 @@ nav.path a:hover{border-color:var(--accent);color:var(--accent)}
 .opts button.wrong{background:var(--bads);border-color:var(--bad)}
 .ex{margin-top:6px;font-size:.92rem}
 .speechwarn{display:none}
+.ic{width:1.05em;height:1.05em;vertical-align:-.17em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic.ok{color:var(--ok)}.ic.bad{color:var(--bad)}.ic.acc{color:var(--accent)}
+nav.path a{display:inline-flex;align-items:center;gap:6px}
 
 /* infografik */
 .info{background:var(--card);border:2px solid var(--fg);border-radius:14px;padding:18px}
@@ -167,6 +170,7 @@ details[open] summary{border-bottom:1px solid var(--line)}
 </style>
 </head>
 <body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg"><symbol id="i-headphones" viewBox="0 0 24 24"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></symbol><symbol id="i-map" viewBox="0 0 24 24"><path d="M14.1 4.6 9.9 2.5a2 2 0 0 0-1.8 0L3.6 4.8A1 1 0 0 0 3 5.7v14.6a1 1 0 0 0 1.4.9l4.7-2.3a2 2 0 0 1 1.8 0l4.2 2.1a2 2 0 0 0 1.8 0l4.5-2.3a1 1 0 0 0 .6-.9V3.7a1 1 0 0 0-1.4-.9l-4.7 2.3a2 2 0 0 1-1.8 0z"/><path d="M15 5.8v15M9 3.2v15"/></symbol><symbol id="i-package" viewBox="0 0 24 24"><path d="m7.5 4.3 9 5.2"/><path d="M21 8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7Z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol><symbol id="i-question" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M19 20 9 12l10-8v16zM5 19V5"/></symbol><symbol id="i-fwd" viewBox="0 0 24 24"><path d="m5 4 10 8-10 8V4zM19 5v14"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="m6 3 14 9-14 9V3z"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></symbol><symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5M9 18h6M10 22h4"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol><symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol></svg>
 <main>
 
 <header class="hero">
@@ -181,12 +185,12 @@ details[open] summary{border-bottom:1px solid var(--line)}
 </header>
 
 <nav class="path">
-  <a href="#podcast">🎧 Podcast</a>
-  <a href="#infografik">🗺️ Infografik</a>
-  <a href="#reise">📦 Paketreise</a>
-  <a href="#grundlagen">📘 Grundlagen</a>
-  <a href="#selbsttest">✍️ Selbsttest</a>
-  <a href="#fragen">🙋 SuS-Rückfragen</a>
+  <a href="#podcast"><svg class="ic" aria-hidden="true"><use href="#i-headphones"/></svg>Podcast</a>
+  <a href="#infografik"><svg class="ic" aria-hidden="true"><use href="#i-map"/></svg>Infografik</a>
+  <a href="#reise"><svg class="ic" aria-hidden="true"><use href="#i-package"/></svg>Paketreise</a>
+  <a href="#grundlagen"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg>Grundlagen</a>
+  <a href="#selbsttest"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg>Selbsttest</a>
+  <a href="#fragen"><svg class="ic" aria-hidden="true"><use href="#i-question"/></svg>SuS-Rückfragen</a>
 </nav>
 
 <!-- ======================= PODCAST ======================= -->
@@ -201,9 +205,9 @@ details[open] summary{border-bottom:1px solid var(--line)}
     </div>
     <div>
       <div class="controls">
-        <button class="btn primary" id="playBtn">▶ Abspielen</button>
-        <button class="btn" id="prevBtn" title="Zeile zurück">⏮</button>
-        <button class="btn" id="nextBtn" title="Zeile vor">⏭</button>
+        <button class="btn primary" id="playBtn"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg> Abspielen</button>
+        <button class="btn" id="prevBtn" title="Zeile zurück" aria-label="Zeile zurück"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg></button>
+        <button class="btn" id="nextBtn" title="Zeile vor" aria-label="Zeile vor"><svg class="ic" aria-hidden="true"><use href="#i-fwd"/></svg></button>
         <label>Tempo <select id="rate"><option value="0.9">0,9×</option><option value="1" selected>1×</option><option value="1.15">1,15×</option><option value="1.3">1,3×</option></select></label>
         <label><input type="checkbox" id="stopQuiz" checked> bei Quizfragen anhalten</label>
       </div>
@@ -216,7 +220,7 @@ details[open] summary{border-bottom:1px solid var(--line)}
 <!-- ======================= INFOGRAFIK ======================= -->
 <section id="infografik">
   <div class="sec-head noprint"><div class="num">2</div><div><h2>Infografik: Routing auf einen Blick</h2>
-  <p class="hint">Zum Ausdrucken: <button class="btn" id="printInfo">🖨 Nur Infografik drucken</button></p></div></div>
+  <p class="hint">Zum Ausdrucken: <button class="btn" id="printInfo"><svg class="ic" aria-hidden="true"><use href="#i-printer"/></svg> Nur Infografik drucken</button></p></div></div>
   <div class="info">
     <h2>Routing auf einen Blick</h2>
     <p class="hint" style="margin-top:0">Routing = <b>Wegefindung zwischen Netzen</b>. Router leiten IP-Pakete anhand ihrer <b>Routing-Tabelle</b> weiter, Hop für Hop (OSI-Schicht 3).</p>
@@ -357,9 +361,9 @@ details[open] summary{border-bottom:1px solid var(--line)}
     </svg>
 
     <div class="simbar">
-      <button class="btn" id="simBack">◀ Zurück</button>
-      <button class="btn primary" id="simNext">Weiter ▶</button>
-      <button class="btn" id="simReset">↺ Neu starten</button>
+      <button class="btn" id="simBack"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg> Zurück</button>
+      <button class="btn primary" id="simNext">Weiter <svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+      <button class="btn" id="simReset"><svg class="ic" aria-hidden="true"><use href="#i-reset"/></svg> Neu starten</button>
       <label class="hint" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="simFault"> Fehler einbauen: Router 3 fehlt die Route zu LAN 1</label>
       <div class="stepdots" id="dots"></div>
     </div>
@@ -590,7 +594,7 @@ items.forEach((it,i)=>{
     tr.appendChild(d); it.el=d;
   } else {
     const d=document.createElement('div');d.className='quiz';
-    d.innerHTML=`<div class="q">🧠 Zwischenfrage: ${it.quiz.q}</div><div class="opts"></div><div class="ex"></div>`;
+    d.innerHTML=`<div class="q"><svg class="ic acc" aria-hidden="true"><use href="#i-bulb"/></svg> Zwischenfrage: ${it.quiz.q}</div><div class="opts"></div><div class="ex"></div>`;
     const opts=d.querySelector('.opts');
     it.quiz.o.forEach((o,oi)=>{
       const b=document.createElement('button');b.textContent=o;
@@ -598,7 +602,7 @@ items.forEach((it,i)=>{
         if(d.dataset.done) return;
         d.dataset.done=1;
         opts.querySelectorAll('button').forEach((x,xi)=>{ if(xi===it.quiz.c) x.classList.add('right'); else if(xi===oi) x.classList.add('wrong'); });
-        d.querySelector('.ex').innerHTML=(oi===it.quiz.c?'✅ Richtig! ':'❌ Nicht ganz. ')+it.quiz.ex;
+        d.querySelector('.ex').innerHTML=(oi===it.quiz.c?'<svg class="ic ok" aria-hidden="true"><use href="#i-check"/></svg> <b>Richtig.</b> ':'<svg class="ic bad" aria-hidden="true"><use href="#i-x"/></svg> <b>Nicht ganz.</b> ')+it.quiz.ex;
         if(waitingQuiz===i){ waitingQuiz=-1; setTimeout(()=>goTo(i+1,true),1800); }
       };
       opts.appendChild(b);
@@ -634,7 +638,7 @@ function sentences(t){ return t.match(/[^.!?:]+[.!?:]*/g)?.map(s=>s.trim()).filt
 
 let cur=0, playing=false, runId=0, waitingQuiz=-1;
 const playBtn=document.getElementById('playBtn');
-function setPlaying(p){playing=p;playBtn.textContent=p?'⏸ Pause':'▶ Abspielen';}
+function setPlaying(p){playing=p;playBtn.innerHTML=p?'<svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg> Pause':'<svg class="ic" aria-hidden="true"><use href="#i-play"/></svg> Abspielen';}
 function highlight(i){
   items.forEach(x=>x.el.classList.remove('now'));
   const it=items[i]; if(!it) return;
@@ -727,16 +731,16 @@ const STEPS=[
  {title:'③ Router 2: indirekt → Next Hop 172.18.0.2', path:[P.R2,P.R3], router:2, row:2, lbl:REQ, kind:'req',
   text:'Router 2 kennt den ganzen Weg auch nicht. Er weiß nur: Für <b>192.168.3.0</b> geht es weiter an <b>172.18.0.2</b> (Router 3). Jeder Router entscheidet nur den <b>nächsten Hop</b>.'},
  {title:'④ Router 3: direkt verbunden → raus über 192.168.3.254', path:[P.R3,P.SW3,P.D], router:3, row:2, lbl:REQ, kind:'req',
-  text:'Router 3 hat selbst eine IP in <b>192.168.3.0</b>, die Route ist also <b>direkt</b>. Er schickt das Paket über sein Interface <b>192.168.3.254</b> ins LAN 3, und der Drucker hat es. 🎉 Der Hinweg ist geschafft.'},
+  text:'Router 3 hat selbst eine IP in <b>192.168.3.0</b>, die Route ist also <b>direkt</b>. Er schickt das Paket über sein Interface <b>192.168.3.254</b> ins LAN 3, und der Drucker hat es. Der Hinweg ist geschafft.'},
  {title:'⑤ Drucker antwortet: „Nicht mein Netz → ans Gateway“', path:[P.D,P.SW3,P.R3], lbl:REP, kind:'rep',
   text:'Jetzt kommt die <b>Antwort</b>, zum Beispiel die Bestätigung oder ein Ping-Reply. Absender und Ziel sind vertauscht. Der Drucker merkt: 192.168.1.12 liegt nicht in meinem Netz, also schickt er das Paket an sein Gateway <b>192.168.3.254</b>.'},
  {title:'⑥ Router 3: indirekt → Next Hop 172.18.0.1', path:[P.R3,P.R2], router:3, row:0, lbl:REP, kind:'rep', faultStop:true, faultTitle:'⑥ Router 3: kein passender Eintrag → Paket verworfen',
   text:'Router 3 sucht <b>192.168.1.0</b>. Das Netz ist indirekt, also gibt er das Paket an <b>172.18.0.1</b> (Router 2) weiter.',
-  faultText:'Router 3 sucht <b>192.168.1.0</b> und findet <b>keinen Eintrag</b> und keine Default Route. Das Paket wird <b>verworfen</b>. ❌<br><br>Für den Laptop sieht es so aus, als sei der Drucker nicht erreichbar, obwohl die Anfrage angekommen ist! Genau das passiert in der Packet-Tracer-Übung bei Router 2. Merksatz: <b>Routen müssen in alle Richtungen angelegt sein.</b><br><span class="hint">Lösung: Bei Router 3 die Route 192.168.1.0 / 255.255.255.0 → 172.18.0.1 eintragen oder eine Default Route 0.0.0.0/0 → 172.18.0.1.</span>'},
+  faultText:'Router 3 sucht <b>192.168.1.0</b> und findet <b>keinen Eintrag</b> und keine Default Route. Das Paket wird <b>verworfen</b>.<br><br>Für den Laptop sieht es so aus, als sei der Drucker nicht erreichbar, obwohl die Anfrage angekommen ist! Genau das passiert in der Packet-Tracer-Übung bei Router 2. Merksatz: <b>Routen müssen in alle Richtungen angelegt sein.</b><br><span class="hint">Lösung: Bei Router 3 die Route 192.168.1.0 / 255.255.255.0 → 172.18.0.1 eintragen oder eine Default Route 0.0.0.0/0 → 172.18.0.1.</span>'},
  {title:'⑦ Router 2: indirekt → Next Hop 172.17.0.1', path:[P.R2,P.R1], router:2, row:0, lbl:REP, kind:'rep',
   text:'Router 2: Für <b>192.168.1.0</b> geht es an <b>172.17.0.1</b> (Router 1).'},
  {title:'⑧ Router 1: direkt → Antwort ist zurück', path:[P.R1,P.SW1,P.L], router:1, row:0, lbl:REP, kind:'rep',
-  text:'Router 1 ist mit <b>192.168.1.0</b> direkt verbunden und stellt die Antwort über <b>192.168.1.254</b> zu. ✅ Hin- und Rückweg funktionieren. Das war ein Paket, das insgesamt <b>6 Router-Entscheidungen</b> gebraucht hat.'}
+  text:'Router 1 ist mit <b>192.168.1.0</b> direkt verbunden und stellt die Antwort über <b>192.168.1.254</b> zu. Hin- und Rückweg funktionieren. Das war ein Paket, das insgesamt <b>6 Router-Entscheidungen</b> gebraucht hat.'}
 ];
 let step=0, animId=0;
 const pkt=document.getElementById('packet'), pktT=document.getElementById('packetText'), drop=document.getElementById('drop');
@@ -842,7 +846,7 @@ function checkSelf(){
     row.className = msg?'badrow':'okrow'; fb.innerHTML=msg; if(!msg) ok++;
   });
   document.getElementById('selfResult').innerHTML = ok===5
-    ? '<div class="good">✅ Alle 5 Zeilen richtig! Genau so sieht die Lösung für die Teamaufgabe aus.</div>'
+    ? '<div class="good"><svg class="ic ok" aria-hidden="true"><use href="#i-check"/></svg> Alle 5 Zeilen richtig! Genau so sieht die Lösung für die Teamaufgabe aus.</div>'
     : `<div class="tip">${ok} von 5 Zeilen richtig. Die Hinweise stehen direkt in den Zeilen. Genau diese Hinweise kannst du morgen auch den SuS geben.</div>`;
 }
 document.getElementById('checkSelf').onclick=checkSelf;
@@ -874,8 +878,8 @@ QUIZ.forEach((qq,qi)=>{
   qq.o.forEach((o,oi)=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>{
     if(d.dataset.done)return;d.dataset.done=1;answered++;if(oi===qq.c)score++;
     opts.querySelectorAll('button').forEach((x,xi)=>{if(xi===qq.c)x.classList.add('right');else if(xi===oi)x.classList.add('wrong');});
-    d.querySelector('.ex').innerHTML=(oi===qq.c?'✅ ':'❌ ')+qq.ex;
-    document.getElementById('quizscore').textContent=`${score} von ${answered} richtig`+(answered===QUIZ.length?(score>=8?'. Du bist bereit für morgen! 💪':'. Schau dir die markierten Fragen nochmal im Podcast oder in den Grundlagen an.'):'');
+    d.querySelector('.ex').innerHTML=(oi===qq.c?'<svg class="ic ok" aria-hidden="true"><use href="#i-check"/></svg> ':'<svg class="ic bad" aria-hidden="true"><use href="#i-x"/></svg> ')+qq.ex;
+    document.getElementById('quizscore').textContent=`${score} von ${answered} richtig`+(answered===QUIZ.length?(score>=8?'. Du bist bereit für morgen.':'. Schau dir die markierten Fragen nochmal im Podcast oder in den Grundlagen an.'):'');
   };opts.appendChild(b);});
   bq.appendChild(d);
 });

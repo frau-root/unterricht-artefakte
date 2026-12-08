@@ -165,11 +165,11 @@ details[open] summary{border-bottom:1px solid var(--line)}
 <header class="hero">
   <span class="pill">LF3 · Clients in Netzwerke einbinden · ITS 10</span>
   <h1>Routing von null an</h1>
-  <p class="lead">Alles, was man zum Routing wissen muss: so erklärt, wie es die Schülerinnen und Schüler im Unterricht lernen. Mit Readcast (Dialog zum Lesen), Infografik, Paketreise zum Durchklicken, Selbsttest und den typischen Rückfragen aus der Klasse.</p>
+  <p class="lead">Alles, was man zum Routing wissen muss: Schritt für Schritt erklärt, ganz ohne Vorwissen. Mit Readcast (Dialog zum Lesen), Infografik, Paketreise zum Durchklicken, Selbsttest und Antworten auf typische Fragen.</p>
   <div class="steps-intro">
     <div><b>1 · Lesen (ca. 15 Min.)</b>Dialog zwischen Jana (Netzwerkerin) und Ben (Azubi ohne Vorwissen). Mit Zwischenfragen.</div>
     <div><b>2 · Sehen und Klicken</b>Infografik und eine Paketreise durch das Firmennetz von TECHNIX, Hop für Hop.</div>
-    <div><b>3 · Selbst machen</b>Routing-Tabelle ausfüllen und prüfen lassen. Danach die Rückfragen der SuS durchgehen.</div>
+    <div><b>3 · Selbst machen</b>Routing-Tabelle ausfüllen und prüfen lassen. Offene Fragen klärst du bei den typischen Fragen.</div>
   </div>
 </header>
 
@@ -185,7 +185,7 @@ details[open] summary{border-bottom:1px solid var(--line)}
 <!-- ======================= PODCAST ======================= -->
 <section id="dialog">
   <div class="sec-head"><div class="num">1</div><div><h2>Readcast: Jana erklärt Ben das Routing</h2>
-  <p class="hint">Ein Dialog zum Lesen (ca. 15 Minuten): Jana ist Netzwerkadministratorin, Ben ist Azubi und hat keinerlei Vorwissen. Seine Fragen sind genau die, die auch die SuS stellen. Nach jedem Kapitel kommt eine kurze Zwischenfrage.</p></div></div>
+  <p class="hint">Ein Dialog zum Lesen (ca. 15 Minuten): Jana ist Netzwerkadministratorin, Ben ist Azubi und hat keinerlei Vorwissen. Er stellt genau die Fragen, die man sich am Anfang auch selbst stellt. Nach jedem Kapitel kommt eine kurze Zwischenfrage.</p></div></div>
   <div class="player">
     <div class="chapwrap">
       <div class="panel-t">Kapitel</div>
@@ -400,7 +400,7 @@ details[open] summary{border-bottom:1px solid var(--line)}
 <!-- ======================= SELBSTTEST ======================= -->
 <section id="selbsttest">
   <div class="sec-head"><div class="num">5</div><div><h2>Selbsttest</h2>
-  <p class="hint">Teil A ist die Aufgabe, die die SuS im Team machen: eine Routing-Tabelle für TECHNIX ausfüllen. Teil B ist ein kurzes Quiz.</p></div></div>
+  <p class="hint">Teil A: Du füllst eine Routing-Tabelle für das Netz von TECHNIX aus, so wie in der Teamaufgabe im Skript. Teil B ist ein kurzes Quiz.</p></div></div>
   <div class="card">
     <h3>A · Routing-Tabelle ausfüllen</h3>
     <div class="tabs" id="rtabs"></div>
@@ -422,8 +422,8 @@ details[open] summary{border-bottom:1px solid var(--line)}
 
 <!-- ======================= FAQ ======================= -->
 <section id="fragen">
-  <div class="sec-head"><div class="num">6</div><div><h2>Was SuS typischerweise fragen</h2>
-  <p class="hint">Zu jeder Frage gibt es zwei Teile: <b>„So erklärst du es“</b> ist kurz und kann so in die Klasse. <b>„Hintergrund für dich“</b> erklärt, was dahintersteckt, falls jemand nachbohrt.</p></div></div>
+  <div class="sec-head"><div class="num">6</div><div><h2>Was sind typische Fragen?</h2>
+  <p class="hint">Hier findest du Antworten auf Fragen, die beim Thema Routing oft auftauchen. Klick eine Frage an: <b>„Kurz erklärt“</b> gibt dir die Antwort in wenigen Sätzen. <b>„Genauer erklärt“</b> zeigt, was dahintersteckt, wenn du es genau wissen willst. Über das Suchfeld findest du schnell die passende Frage.</p></div></div>
   <div class="faqbar"><input id="faqsearch" type="search" placeholder="Frage suchen, z. B. Gateway, /30, Ping …"><button class="btn" id="faqopen">Alle aufklappen</button></div>
   <div id="faq"></div>
 </section>
@@ -544,6 +544,29 @@ const PODCAST = [
   ["J","Sehr gut. Dann los, viel Erfolg dabei!"]
  ], quiz:{q:"Was bedeutet ein „C“ vor einem Eintrag in der Routing-Tabelle von Packet Tracer?", o:["connected: direkt verbundenes Netz, automatisch eingetragen","Cisco: Herstellereintrag","closed: Route gesperrt"], c:0, ex:"C = connected. Der Router legt den Eintrag selbst an, sobald ein Interface eine IP hat. S wäre eine statische Route von Hand."}}
 ];
+
+// Antwortreihenfolge mischen: Position der richtigen Antwort gleichmäßig verteilt
+// und nie zweimal hintereinander an derselben Stelle
+function rnd(n){return Math.floor(Math.random()*n);}
+function shuffleArr(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+function positionPlan(n,k){
+  const pool=[];
+  const base=shuffleArr([...Array(k).keys()]);
+  for(let i=0;i<n;i++) pool.push(base[i%k]);   // gleich oft A, B, C (Rest zufällig)
+  for(let t=0;t<500;t++){ shuffleArr(pool); if(pool.every((v,i)=>i===0||v!==pool[i-1])) return pool; }
+  return pool;
+}
+function mixQuestions(list){
+  const plan=positionPlan(list.length,3);
+  list.forEach((q,i)=>{
+    const right=q.o[q.c];
+    const others=shuffleArr(q.o.filter((_,j)=>j!==q.c));
+    const pos=Math.min(plan[i],q.o.length-1);
+    others.splice(pos,0,right);
+    q.o=others; q.c=pos;
+  });
+}
+mixQuestions(PODCAST.map(ch=>ch.quiz));
 
 // flatten
 const items=[]; // {type:'line'|'quiz', ch, sp, t, quiz, el}
@@ -741,7 +764,7 @@ function checkSelf(){
   });
   document.getElementById('selfResult').innerHTML = ok===5
     ? '<div class="good"><svg class="ic ok" aria-hidden="true"><use href="#i-check"/></svg> Alle 5 Zeilen richtig! Genau so sieht die Lösung für die Teamaufgabe aus.</div>'
-    : `<div class="tip">${ok} von 5 Zeilen richtig. Die Hinweise stehen direkt in den Zeilen. Genau diese Hinweise kannst du morgen auch den SuS geben.</div>`;
+    : `<div class="tip">${ok} von 5 Zeilen richtig. Die Hinweise stehen direkt in den Zeilen. Verbessere die markierten Zeilen und prüfe noch einmal.</div>`;
 }
 document.getElementById('checkSelf').onclick=checkSelf;
 document.getElementById('solveSelf').onclick=()=>{NETS.forEach((n,i)=>{const [t,a]=RT[selR][i];document.getElementById('sm'+i).value=n.mask;document.getElementById('st'+i).value=t;document.getElementById('sa'+i).value=a;});checkSelf();};
@@ -759,10 +782,11 @@ const QUIZ=[
  {q:'Welche Maske gehört zu /30?',o:['255.255.255.0','255.255.255.252','255.255.0.0'],c:1,ex:'30 Einsen: 8+8+8+6 → letzter Block 11111100 = 252. Das ergibt 4 Adressen, davon 2 nutzbar.'},
  {q:'Wie viele Zeilen hat die Tabelle von Router 1 bei TECHNIX (ohne Default Route)?',o:['2','3','5'],c:2,ex:'Ein Eintrag pro Netz im Plan: 3 LANs + 2 WAN-Verbindungen = 5. Die WAN-Netze werden gern vergessen.'},
  {q:'Bei einem direkt verbundenen Netz trägt man ein …',o:['… nur das Interface (eigene IP)','… nur den Next Hop','… beides'],c:0,ex:'Direkt heißt: kein weiterer Router dazwischen, also gibt es keinen Next Hop.'},
- {q:'Ping kommt bei PC 3 an, PC 1 bekommt aber keine Antwort. Typische Ursache im Unterricht?',o:['Kabel defekt','Ein Router auf dem Rückweg kennt das Netz von PC 1 nicht','PC 3 ist ausgeschaltet'],c:1,ex:'Die Anfrage kam ja an, also stimmen Kabel und Hinweg. Es fehlt die Rückroute.'},
+ {q:'Ping kommt bei PC 3 an, PC 1 bekommt aber keine Antwort. Was ist die typische Ursache?',o:['Kabel defekt','Ein Router auf dem Rückweg kennt das Netz von PC 1 nicht','PC 3 ist ausgeschaltet'],c:1,ex:'Die Anfrage kam ja an, also stimmen Kabel und Hinweg. Es fehlt die Rückroute.'},
  {q:'Was ist kein Routing-Protokoll für dynamisches Routing?',o:['RIP','OSPF','ARP'],c:2,ex:'ARP findet zu einer IP die passende MAC-Adresse im lokalen Netz. Mit Routing hat es nichts zu tun.'},
  {q:'Ein Router hat einen Eintrag für 192.168.3.0/24 und eine Default Route. Ziel ist 192.168.3.85. Welche Regel gilt?',o:['Die Default Route, weil sie immer passt','192.168.3.0/24, weil sie genauer ist (längere Maske)','Die Zeile, die weiter oben steht'],c:1,ex:'Longest Prefix Match: Der spezifischste Treffer gewinnt, die Reihenfolge der Zeilen ist egal.'}
 ];
+mixQuestions(QUIZ);
 let score=0,answered=0;
 const bq=document.getElementById('bigquiz');
 QUIZ.forEach((qq,qi)=>{
@@ -773,7 +797,7 @@ QUIZ.forEach((qq,qi)=>{
     if(d.dataset.done)return;d.dataset.done=1;answered++;if(oi===qq.c)score++;
     opts.querySelectorAll('button').forEach((x,xi)=>{if(xi===qq.c)x.classList.add('right');else if(xi===oi)x.classList.add('wrong');});
     d.querySelector('.ex').innerHTML=(oi===qq.c?'<svg class="ic ok" aria-hidden="true"><use href="#i-check"/></svg> ':'<svg class="ic bad" aria-hidden="true"><use href="#i-x"/></svg> ')+qq.ex;
-    document.getElementById('quizscore').textContent=`${score} von ${answered} richtig`+(answered===QUIZ.length?(score>=8?'. Du bist bereit für morgen.':'. Schau dir die markierten Fragen nochmal im Readcast oder in den Grundlagen an.'):'');
+    document.getElementById('quizscore').textContent=`${score} von ${answered} richtig`+(answered===QUIZ.length?(score>=8?'. Sehr gut, du hast das Thema verstanden.':'. Schau dir die markierten Fragen nochmal im Readcast oder in den Grundlagen an.'):'');
   };opts.appendChild(b);});
   bq.appendChild(d);
 });
@@ -799,7 +823,7 @@ const FAQ=[
  {g:'Routing-Tabelle ausfüllen',items:[
   ['Warum gibt es bei „direkt“ keinen Next Hop?','Weil kein weiterer Router dazwischen ist. Wenn der Router das Paket über dieses Interface rausschickt, ist es schon im Zielnetz.','Der Router stellt das Paket dann selbst zu: Per ARP ermittelt er die MAC-Adresse des Zielgeräts und schickt den Rahmen direkt dorthin.'],
   ['Welche Adresse kommt als Next Hop rein? Router 2 hat doch drei.','Immer die Adresse des Nachbarn <b>auf der gemeinsamen Leitung</b>, also die Seite des Nachbarn, die zu mir zeigt.','Prüftrick: Der Next Hop liegt immer im selben Netz wie eines der eigenen Interfaces. Für Router 1 ist das WAN 1 (172.17.0.0/30), deshalb kommt 172.17.0.2 hinein und nicht 172.18.0.1 oder 192.168.2.254.'],
-  ['Muss ich die Verbindungsnetze (WAN) auch eintragen?','Ja. In der Aufgabe kommt <b>jedes</b> Netz aus dem Plan in die Tabelle. Bei Router 1 ist WAN 2 zum Beispiel indirekt über 172.17.0.2.','Für den reinen Verkehr zwischen den LANs bräuchte man die fremden WAN-Netze streng genommen nicht. Ohne sie kann man aber z. B. Router 3 nicht direkt anpingen oder verwalten. Im Unterricht gilt: vollständig = alle Netze.'],
+  ['Muss ich die Verbindungsnetze (WAN) auch eintragen?','Ja. In der Aufgabe kommt <b>jedes</b> Netz aus dem Plan in die Tabelle. Bei Router 1 ist WAN 2 zum Beispiel indirekt über 172.17.0.2.','Für den reinen Verkehr zwischen den LANs bräuchte man die fremden WAN-Netze streng genommen nicht. Ohne sie kann man aber z. B. Router 3 nicht direkt anpingen oder verwalten. In der Aufgabe gilt: vollständig = alle Netze.'],
   ['Muss ich das eigene LAN auch eintragen?','Ja, als direkten Eintrag mit dem Interface. In Packet Tracer passiert das automatisch (C-Eintrag).','Sobald ein Interface eine IP hat und aktiv ist („no shutdown“), legt der Router den Connected-Eintrag selbst an.'],
   ['Ist die Reihenfolge der Zeilen wichtig?','Nein. Der Router sucht immer den passendsten Eintrag, egal wo er steht. „Direkte zuerst“ ist nur eine Arbeitshilfe zum Ausfüllen.','Das Kriterium ist der Longest Prefix Match, nicht die Position in der Liste.'],
   ['Was passiert, wenn kein Eintrag passt?','Gibt es eine Default Route, wird sie genommen. Wenn nicht, wird das Paket <b>verworfen</b>.','Der Router schickt dann meist eine ICMP-Meldung „Destination unreachable“ zurück. Am PC sieht man je nach Situation „Zielhost nicht erreichbar“ oder „Zeitüberschreitung“.'],
@@ -813,7 +837,7 @@ const FAQ=[
   ['Wie trage ich in Packet Tracer eine statische Route ein?','Router anklicken → Reiter <b>Config</b> → <b>Routing → Static</b> → Network, Mask, Next Hop eintragen → <b>Add</b>.','CLI: <code>enable</code> → <code>configure terminal</code> → <code>ip route &lt;Zielnetz&gt; &lt;Maske&gt; &lt;Next Hop&gt;</code> → <code>end</code> → kontrollieren mit <code>show ip route</code>. Mit <code>no ip route …</code> löscht man sie wieder.'],
   ['Wie sehe ich in Packet Tracer die Routing-Tabelle?','Taste <b>I</b> drücken (Inspect-Lupe), auf den Router klicken, <b>Routing Table</b> wählen.','Alternativ im CLI-Tab <code>show ip route</code>. Im Simulationsmodus kann man ein Paket anklicken und sieht pro Gerät, was mit ihm passiert ist.']
  ]},
- {g:'Weiterführend (falls jemand nachbohrt)',items:[
+ {g:'Weiterführend (für Neugierige)',items:[
   ['Ist statisch oder dynamisch besser?','Kommt drauf an. Für kleine, feste Netze ist statisch einfach und sicher. Große Netze, die sich ändern, routet man dynamisch.','Statisch: keine Protokoll-Last, volle Kontrolle, aber bei Ausfällen keine automatische Umleitung, und jede Änderung ist Handarbeit. Dynamisch: passt sich selbst an, ist aber komplexer zu konfigurieren und abzusichern. In der Praxis wird oft beides kombiniert, z. B. dynamisch im Kern und statische Default Route am Rand.'],
   ['Was sind RIP und OSPF?','Zwei Routing-Protokolle, mit denen Router sich gegenseitig ihre Netze mitteilen.','<b>RIP</b>: zählt Hops (max. 15), sehr einfach, aber langsam bei Änderungen und eher veraltet. <b>OSPF</b>: Jeder Router kennt die ganze Topologie und berechnet den besten Weg nach „Kosten“ (meist abhängig von der Bandbreite). Schnell, für große Firmennetze. Im Internet zwischen Providern: <b>BGP</b>.'],
   ['Funktioniert das Internet auch so?','Im Prinzip ja: lauter Router, die Pakete Hop für Hop weitergeben. Nur viel größer und dynamisch.','Heimrouter: Default Route zum Provider. Provider tauschen untereinander per BGP Hunderttausende Routen aus. Mit <code>tracert</code> (Windows) bzw. <code>traceroute</code> sieht man die Hops bis zu einem Ziel.'],
@@ -827,7 +851,7 @@ FAQ.forEach(gr=>{
   const g=document.createElement('div');g.className='faqgroup';g.innerHTML=`<h3>${gr.g}</h3>`;
   gr.items.forEach(([q,s,b])=>{
     const d=document.createElement('details');
-    d.innerHTML=`<summary>${q}</summary><div class="ans"><div class="say"><b>So erklärst du es</b>${s}</div><div class="bg"><b>Hintergrund für dich</b>${b}</div></div>`;
+    d.innerHTML=`<summary>${q}</summary><div class="ans"><div class="say"><b>Kurz erklärt</b>${s}</div><div class="bg"><b>Genauer erklärt</b>${b}</div></div>`;
     g.appendChild(d);
   });
   faq.appendChild(g);

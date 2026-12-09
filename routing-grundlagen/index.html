@@ -245,18 +245,18 @@ details[open] summary{border-bottom:1px solid var(--line)}
       <div>
         <div class="panel-t">④ Aufbau einer Routing-Tabelle (Router 1 bei TECHNIX)</div>
         <table class="anat">
-          <tr><th>Zielnetzwerk</th><th>Netzmaske</th><th>Next Hop (indirekt)</th><th>Interface (direkt)</th></tr>
+          <tr><th>Zielnetzwerk</th><th>Netzmaske</th><th>Next Hop</th><th>Interface</th></tr>
           <tr><td>192.168.1.0</td><td>255.255.255.0</td><td>–</td><td>192.168.1.254</td></tr>
           <tr><td>172.17.0.0</td><td>255.255.255.252</td><td>–</td><td>172.17.0.1</td></tr>
-          <tr><td>192.168.2.0</td><td>255.255.255.0</td><td>172.17.0.2</td><td>–</td></tr>
-          <tr><td>192.168.3.0</td><td>255.255.255.0</td><td>172.17.0.2</td><td>–</td></tr>
-          <tr><td>172.18.0.0</td><td>255.255.255.252</td><td>172.17.0.2</td><td>–</td></tr>
+          <tr><td>192.168.2.0</td><td>255.255.255.0</td><td>172.17.0.2</td><td>172.17.0.1</td></tr>
+          <tr><td>192.168.3.0</td><td>255.255.255.0</td><td>172.17.0.2</td><td>172.17.0.1</td></tr>
+          <tr><td>172.18.0.0</td><td>255.255.255.252</td><td>172.17.0.2</td><td>172.17.0.1</td></tr>
         </table>
         <div class="callouts">
           <div><b>Zielnetz</b><br>Netzadresse, Host-Teil = 0</div>
           <div><b>Maske</b><br>/24 = 255.255.255.0<br>/30 = …252</div>
-          <div><b>Next Hop</b><br>IP des <b>Nachbar</b>-Routers auf der gemeinsamen Leitung</div>
-          <div><b>Interface</b><br>eigene IP des Routers im Zielnetz</div>
+          <div><b>Next Hop</b><br>nur bei entfernten Netzen: IP des <b>Nachbar</b>-Routers auf der gemeinsamen Leitung</div>
+          <div><b>Interface</b><br><b>immer</b>: eigene IP des Routers, über die das Paket rausgeht</div>
         </div>
       </div>
       <div>
@@ -265,11 +265,11 @@ details[open] summary{border-bottom:1px solid var(--line)}
           <li><span><b>Switch</b> verbindet Geräte im selben Netz, <b>Router</b> verbindet verschiedene Netze.</span></li>
           <li><span>Alles Fremde schickt der PC an sein <b>Standardgateway</b>.</span></li>
           <li><span>Ein Router hat <b>eine IP pro Netz</b>, in dem er „mit einem Bein steht“.</span></li>
-          <li><span><b>Direkt</b> verbunden → nur Interface. <b>Entfernt</b> → nur Next Hop.</span></li>
+          <li><span><b>Interface steht immer drin</b> (eigener Ausgang). <b>Next Hop</b> nur bei entfernten Netzen.</span></li>
           <li><span>Jeder Router kennt nur den <b>nächsten Schritt</b>, nicht den ganzen Weg.</span></li>
           <li><span>Routen müssen in <b>alle Richtungen</b> angelegt sein.</span></li>
           <li><span><b>Default Route</b> 0.0.0.0/0 = „alles andere“. Der genaueste Eintrag gewinnt.</span></li>
-          <li><span>Ausfüllen in 4 Schritten: direkte Netze → Interface → übrige Netze → Next Hop. <b>Zeilen = alle Netze im Plan.</b></span></li>
+          <li><span>Ausfüllen in 4 Schritten: direkte Netze → Interface → übrige Netze → Next Hop + Interface. <b>Zeilen = alle Netze im Plan.</b></span></li>
         </ol>
       </div>
     </div>
@@ -374,12 +374,12 @@ details[open] summary{border-bottom:1px solid var(--line)}
       <p>Am PC eingetragen (oder per DHCP): die IP des Routers <b>im eigenen Netz</b>. Der PC kennt nur zwei Fälle: Ist das Ziel im eigenen Netz, geht das Paket direkt hin. Sonst geht es ans Gateway.</p>
       <div class="ex-box">Laptop: IP <code>192.168.1.12</code>, Maske <code>255.255.255.0</code>, Gateway <code>192.168.1.254</code><br>Gateway falsch oder fehlt → im LAN klappt alles, nach draußen nichts.</div></div>
     <div class="card"><h3>6 · Routing-Tabelle <span>die Regeln des Routers</span></h3>
-      <p>Jede Zeile: <b>Zielnetz · Maske · Next Hop <i>oder</i> Interface</b>. Kommt ein Paket an, sucht der Router die passende Zeile zur Ziel-IP und leitet es entsprechend weiter.</p>
-      <div class="ex-box">„Für <code>192.168.3.0/24</code> gib das Paket an <code>172.17.0.2</code>.“<br>„Für <code>192.168.1.0/24</code> schick es selbst über <code>192.168.1.254</code> raus.“</div></div>
+      <p>Jede Zeile: <b>Zielnetz · Maske · Next Hop · Interface</b>. Das Interface steht in jeder Zeile, der Next Hop nur bei entfernten Netzen. Kommt ein Paket an, sucht der Router die passende Zeile zur Ziel-IP und leitet es entsprechend weiter.</p>
+      <div class="ex-box">„Für <code>192.168.3.0/24</code> schick es über <code>172.17.0.1</code> raus an <code>172.17.0.2</code>.“<br>„Für <code>192.168.1.0/24</code> schick es selbst über <code>192.168.1.254</code> raus.“</div></div>
     <div class="card"><h3>7 · Direkt oder indirekt? <span>Interface vs. Next Hop</span></h3>
-      <p><b class="d">Direkt</b>: Der Router hat selbst eine IP in diesem Netz („steht mit einem Bein drin“). Eintrag: nur <b>Interface</b> = seine eigene IP dort.<br>
-      <b class="i">Indirekt</b>: Das Netz liegt hinter einem anderen Router. Eintrag: nur <b>Next Hop</b> = IP des <b>Nachbarn auf der gemeinsamen Leitung</b>.</p>
-      <div class="ex-box">Prüftrick: Der Next Hop liegt <b>immer im selben Netz wie eines der eigenen Interfaces</b>. Wenn nicht, ist er falsch.</div></div>
+      <p><b class="d">Direkt</b>: Der Router hat selbst eine IP in diesem Netz („steht mit einem Bein drin“). Eintrag: <b>Interface</b> = seine eigene IP dort, <b>kein Next Hop</b>.<br>
+      <b class="i">Indirekt</b>: Das Netz liegt hinter einem anderen Router. Eintrag: <b>Next Hop</b> = IP des <b>Nachbarn auf der gemeinsamen Leitung</b> und <b>Interface</b> = die eigene IP auf genau dieser Leitung.</p>
+      <div class="ex-box">Merke: <b>Das Interface wird immer eingetragen.</b> Prüftrick: Next Hop und Interface liegen <b>immer im selben Netz</b>. Router 1 → LAN 3: Next Hop 172.17.0.2, Interface 172.17.0.1, beide in WAN 1.</div></div>
     <div class="card"><h3>8 · Statisch, dynamisch, Default Route</h3>
       <p><b>Statisch</b>: per Hand (Packet Tracer: <b>S</b>). <b>Dynamisch</b>: Router tauschen Routen per Protokoll aus (<b>RIP</b>, <b>OSPF</b>) und reagieren auf Ausfälle. Direkt verbundene Netze kommen automatisch (<b>C</b>).</p>
       <p><b>Default Route</b> <code>0.0.0.0 / 0.0.0.0</code>: gilt für alle Ziele ohne genaueren Eintrag. Passen mehrere Zeilen, gewinnt die mit der <b>längsten Maske</b>.</p>
@@ -391,7 +391,7 @@ details[open] summary{border-bottom:1px solid var(--line)}
       <li>Alle <b>direkt verbundenen</b> Zielnetze eintragen (wo der Router „mit einem Bein steht“).</li>
       <li>Dazu den Ausgang in die Spalte <b>Interface</b> schreiben, also die eigene IP. Kein Gateway-Eintrag.</li>
       <li>Alle <b>übrigen</b> Netze des Plans eintragen (indirekt erreichbar).</li>
-      <li>Dazu die Adresse des nächsten Routers in <b>Gateway/Next Hop</b> schreiben. Kein Interface-Eintrag.</li>
+      <li>Dazu die Adresse des nächsten Routers in <b>Gateway/Next Hop</b> schreiben und in <b>Interface</b> die eigene IP auf der Leitung zu diesem Router.</li>
     </ol>
     <p class="hint" style="margin-bottom:0">Gegenprobe: Anzahl Zeilen = Anzahl <b>aller</b> Netze im Plan, Verbindungsnetze eingeschlossen.</p>
   </div>
@@ -479,26 +479,28 @@ const PODCAST = [
   ["B","Jetzt liegt das Paket bei Router 1. Woher weiß der, wohin damit?"],
   ["J","Aus seiner Routing-Tabelle. Das ist eine Liste mit Regeln. Jede Zeile sagt: Für dieses Zielnetz mache ich das und das."],
   ["B","Was steht da genau drin?"],
-  ["J","Das Zielnetz, die Subnetzmaske und dann entweder ein Interface oder ein Next Hop."],
+  ["J","Das Zielnetz, die Subnetzmaske und dann das Interface, über das das Paket rausgeht. Bei entfernten Netzen kommt noch ein Next Hop dazu."],
   ["B","Interface und Next Hop: Das sind genau die Wörter, bei denen ich aussteige."],
   ["J","Dann ganz langsam. Ein Router hat mehrere Anschlüsse, die nennt man Interfaces. Router 1 hat einen Anschluss ins LAN der Produktion mit der Adresse 192.168.1.254 und einen zur Verwaltung mit 172.17.0.1."],
   ["B","Der Router hat also mehrere IP-Adressen?"],
   ["J","Ja, eine pro Netz, in dem er steckt. Man sagt gern: Er steht mit einem Bein in jedem dieser Netze."],
-  ["J","Für Netze, in denen der Router mit einem Bein steht, ist es einfach. Er schickt das Paket über das passende Interface raus, und es ist am Ziel. Das ist eine direkte Verbindung. Da trägt man nur das Interface ein."],
+  ["J","Für Netze, in denen der Router mit einem Bein steht, ist es einfach. Er schickt das Paket über das passende Interface raus, und es ist am Ziel. Das ist eine direkte Verbindung. Da trägt man das Interface ein und keinen Next Hop."],
   ["B","Und für Netze, die weiter weg sind?"],
   ["J","Die kann er nicht selbst erreichen. Er gibt das Paket an den nächsten Router weiter. Die Adresse dieses Nachbarn heißt Next Hop, also der nächste Sprung. Das ist eine indirekte Verbindung."],
+  ["B","Und das Interface fällt dann weg?"],
+  ["J","Nein, das Interface wird immer eingetragen. Es ist der eigene Anschluss, über den das Paket zum Next Hop rausgeht. Bei Router 1 Richtung LAN 3 ist das 172.17.0.1, die Seite zu Router 2."],
   ["B","Welche Adresse vom Nachbarn? Router 2 hat ja auch mehrere."],
   ["J","Super Frage, das ist der Klassiker. Es ist immer die Adresse des Nachbarn auf der gemeinsamen Leitung. Für Router 1 ist das 172.17.0.2, also die Seite von Router 2, die zu Router 1 zeigt."],
   ["B","Also nicht die eigene Adresse und nicht irgendeine Adresse ganz am Ende des Weges."],
   ["J","Genau. Der Next Hop muss direkt erreichbar sein, sonst weiß der Router ja wieder nicht, wie er dahin kommt."],
   ["B","Gibt es ein Rezept, wie man so eine Tabelle ausfüllt?"],
-  ["J","Ja, vier Schritte. Erstens: alle direkt verbundenen Netze eintragen. Zweitens: dazu das eigene Interface. Drittens: alle übrigen Netze im Plan eintragen. Viertens: dazu den Next Hop. Und am Ende zählen: so viele Zeilen wie Netze im Plan, auch die Verbindungsnetze zwischen den Routern."]
+  ["J","Ja, vier Schritte. Erstens: alle direkt verbundenen Netze eintragen. Zweitens: dazu das eigene Interface. Drittens: alle übrigen Netze im Plan eintragen. Viertens: dazu den Next Hop und das Interface Richtung Next Hop. Und am Ende zählen: so viele Zeilen wie Netze im Plan, auch die Verbindungsnetze zwischen den Routern."]
  ], quiz:{q:"Router 1 will ein Paket ins LAN 3 schicken. Welcher Next Hop ist richtig?", o:["172.17.0.1 (eigene Adresse)","172.17.0.2 (Router 2 auf der gemeinsamen Leitung)","192.168.3.254 (Router 3 im LAN 3)"], c:1, ex:"Next Hop ist immer der direkte Nachbar auf der gemeinsamen Leitung. Router 3 kennt Router 1 gar nicht direkt, und die eigene Adresse ergibt keinen Sinn."}},
 
  {t:"Eine Reise Hop für Hop", lines:[
   ["B","Kannst du einmal den ganzen Weg durchspielen?"],
   ["J","Klar. Der Laptop 192.168.1.12 schickt an den Drucker 192.168.3.85. Schritt eins: Der Laptop vergleicht die Netze, merkt, das ist nicht meins, und schickt ans Gateway, also an Router 1."],
-  ["J","Schritt zwei: Router 1 schaut in seine Tabelle. Zielnetz 192.168.3.0? Indirekt, Next Hop 172.17.0.2. Also weiter an Router 2."],
+  ["J","Schritt zwei: Router 1 schaut in seine Tabelle. Zielnetz 192.168.3.0? Indirekt, Next Hop 172.17.0.2, Interface 172.17.0.1. Also raus Richtung Router 2."],
   ["J","Schritt drei: Router 2 schaut in seine Tabelle. 192.168.3.0? Auch indirekt, Next Hop 172.18.0.2. Weiter an Router 3."],
   ["J","Schritt vier: Router 3. Das Netz 192.168.3.0 ist bei ihm direkt verbunden. Raus über das Interface 192.168.3.254, und der Drucker hat das Paket."],
   ["B","Jeder Router entscheidet also nur den nächsten Schritt."],
@@ -539,7 +541,7 @@ const PODCAST = [
   ["B","Und was heißen die Zahlen bei Metric, eins Schrägstrich null?"],
   ["J","Die erste Zahl ist die administrative Distanz, also wie vertrauenswürdig die Quelle ist. Direkt verbunden ist null, statisch eins. Die zweite Zahl ist die Metrik, die bei dynamischem Routing die Weglänge beschreibt. Für die Übung ist das nicht wichtig."],
   ["B","Fasst du nochmal alles zusammen?"],
-  ["J","Gerne. Router verbinden Netze. PCs schicken alles Fremde ans Standardgateway. Router entscheiden mit der Routing-Tabelle, Hop für Hop. Direkt verbunden heißt Interface, entfernt heißt Next Hop, und zwar der Nachbar auf der gemeinsamen Leitung. Routen braucht man in beide Richtungen. Statisch per Hand, dynamisch per Protokoll. Und die Default Route ist für den Rest."],
+  ["J","Gerne. Router verbinden Netze. PCs schicken alles Fremde ans Standardgateway. Router entscheiden mit der Routing-Tabelle, Hop für Hop. Das Interface steht immer drin, bei entfernten Netzen kommt der Next Hop dazu, und zwar der Nachbar auf der gemeinsamen Leitung. Routen braucht man in beide Richtungen. Statisch per Hand, dynamisch per Protokoll. Und die Default Route ist für den Rest."],
   ["B","Danke, Jana. Jetzt habe ich sogar Lust auf die Übung."],
   ["J","Sehr gut. Dann los, viel Erfolg dabei!"]
  ], quiz:{q:"Was bedeutet ein „C“ vor einem Eintrag in der Routing-Tabelle von Packet Tracer?", o:["connected: direkt verbundenes Netz, automatisch eingetragen","Cisco: Herstellereintrag","closed: Route gesperrt"], c:0, ex:"C = connected. Der Router legt den Eintrag selbst an, sobald ein Interface eine IP hat. S wäre eine statische Route von Hand."}}
@@ -626,10 +628,10 @@ const NETS=[
   {net:'172.17.0.0',mask:'255.255.255.252',name:'WAN 1'},
   {net:'172.18.0.0',mask:'255.255.255.252',name:'WAN 2'}
 ];
-const RT={ // type d=direkt (addr=Interface), i=indirekt (addr=Next Hop)
- 1:[['d','192.168.1.254'],['i','172.17.0.2'],['i','172.17.0.2'],['d','172.17.0.1'],['i','172.17.0.2']],
- 2:[['i','172.17.0.1'],['d','192.168.2.254'],['i','172.18.0.2'],['d','172.17.0.2'],['d','172.18.0.1']],
- 3:[['i','172.18.0.1'],['i','172.18.0.1'],['d','192.168.3.254'],['i','172.18.0.1'],['d','172.18.0.2']]
+const RT={ // [Art, Next Hop, Interface]  d=direkt (kein Next Hop), i=indirekt
+ 1:[['d','','192.168.1.254'],['i','172.17.0.2','172.17.0.1'],['i','172.17.0.2','172.17.0.1'],['d','','172.17.0.1'],['i','172.17.0.2','172.17.0.1']],
+ 2:[['i','172.17.0.1','172.17.0.2'],['d','','192.168.2.254'],['i','172.18.0.2','172.18.0.1'],['d','','172.17.0.2'],['d','','172.18.0.1']],
+ 3:[['i','172.18.0.1','172.18.0.2'],['i','172.18.0.1','172.18.0.2'],['d','','192.168.3.254'],['i','172.18.0.1','172.18.0.2'],['d','','172.18.0.2']]
 };
 const IFACES={1:['192.168.1.254','172.17.0.1'],2:['192.168.2.254','172.17.0.2','172.18.0.1'],3:['192.168.3.254','172.18.0.2']};
 
@@ -644,18 +646,18 @@ const STEPS=[
  {title:'① Laptop: „Nicht mein Netz → ans Gateway“', path:[P.L,P.SW1,P.R1], lbl:REQ, kind:'req',
   text:'Der Laptop vergleicht mit seiner Maske 255.255.255.0: Er selbst ist in <b>192.168.1</b>.0, das Ziel in <b>192.168.3</b>.0. Das ist ein anderes Netz. Also schickt er das Paket an sein <b>Standardgateway 192.168.1.254</b>, das ist Router 1. Der Switch reicht es nur durch.'},
  {title:'② Router 1: indirekt → Next Hop 172.17.0.2', path:[P.R1,P.R2], router:1, row:2, lbl:REQ, kind:'req',
-  text:'Router 1 sucht in seiner Tabelle das Zielnetz <b>192.168.3.0</b>. Er steht dort nicht „mit einem Bein drin“, die Route ist also <b>indirekt</b>. Er gibt das Paket an seinen Nachbarn auf der gemeinsamen Leitung: <b>172.17.0.2</b> (Router 2).'},
+  text:'Router 1 sucht in seiner Tabelle das Zielnetz <b>192.168.3.0</b>. Er steht dort nicht „mit einem Bein drin“, die Route ist also <b>indirekt</b>. Er schickt das Paket über sein Interface <b>172.17.0.1</b> an seinen Nachbarn auf der gemeinsamen Leitung: Next Hop <b>172.17.0.2</b> (Router 2).'},
  {title:'③ Router 2: indirekt → Next Hop 172.18.0.2', path:[P.R2,P.R3], router:2, row:2, lbl:REQ, kind:'req',
-  text:'Router 2 kennt den ganzen Weg auch nicht. Er weiß nur: Für <b>192.168.3.0</b> geht es weiter an <b>172.18.0.2</b> (Router 3). Jeder Router entscheidet nur den <b>nächsten Hop</b>.'},
+  text:'Router 2 kennt den ganzen Weg auch nicht. Er weiß nur: Für <b>192.168.3.0</b> geht es über sein Interface <b>172.18.0.1</b> weiter an <b>172.18.0.2</b> (Router 3). Jeder Router entscheidet nur den <b>nächsten Hop</b>.'},
  {title:'④ Router 3: direkt verbunden → raus über 192.168.3.254', path:[P.R3,P.SW3,P.D], router:3, row:2, lbl:REQ, kind:'req',
   text:'Router 3 hat selbst eine IP in <b>192.168.3.0</b>, die Route ist also <b>direkt</b>. Er schickt das Paket über sein Interface <b>192.168.3.254</b> ins LAN 3, und der Drucker hat es. Der Hinweg ist geschafft.'},
  {title:'⑤ Drucker antwortet: „Nicht mein Netz → ans Gateway“', path:[P.D,P.SW3,P.R3], lbl:REP, kind:'rep',
   text:'Jetzt kommt die <b>Antwort</b>, zum Beispiel die Bestätigung oder ein Ping-Reply. Absender und Ziel sind vertauscht. Der Drucker merkt: 192.168.1.12 liegt nicht in meinem Netz, also schickt er das Paket an sein Gateway <b>192.168.3.254</b>.'},
  {title:'⑥ Router 3: indirekt → Next Hop 172.18.0.1', path:[P.R3,P.R2], router:3, row:0, lbl:REP, kind:'rep', faultStop:true, faultTitle:'⑥ Router 3: kein passender Eintrag → Paket verworfen',
-  text:'Router 3 sucht <b>192.168.1.0</b>. Das Netz ist indirekt, also gibt er das Paket an <b>172.18.0.1</b> (Router 2) weiter.',
-  faultText:'Router 3 sucht <b>192.168.1.0</b> und findet <b>keinen Eintrag</b> und keine Default Route. Das Paket wird <b>verworfen</b>.<br><br>Für den Laptop sieht es so aus, als sei der Drucker nicht erreichbar, obwohl die Anfrage angekommen ist! Genau das passiert in der Packet-Tracer-Übung bei Router 2. Merksatz: <b>Routen müssen in alle Richtungen angelegt sein.</b><br><span class="hint">Lösung: Bei Router 3 die Route 192.168.1.0 / 255.255.255.0 → 172.18.0.1 eintragen oder eine Default Route 0.0.0.0/0 → 172.18.0.1.</span>'},
+  text:'Router 3 sucht <b>192.168.1.0</b>. Das Netz ist indirekt, also schickt er das Paket über sein Interface <b>172.18.0.2</b> an <b>172.18.0.1</b> (Router 2).',
+  faultText:'Router 3 sucht <b>192.168.1.0</b> und findet <b>keinen Eintrag</b> und keine Default Route. Das Paket wird <b>verworfen</b>.<br><br>Für den Laptop sieht es so aus, als sei der Drucker nicht erreichbar, obwohl die Anfrage angekommen ist! Genau das passiert in der Packet-Tracer-Übung bei Router 2. Merksatz: <b>Routen müssen in alle Richtungen angelegt sein.</b><br><span class="hint">Lösung: Bei Router 3 die Route 192.168.1.0 / 255.255.255.0, Next Hop 172.18.0.1, Interface 172.18.0.2 eintragen oder eine Default Route 0.0.0.0/0 → 172.18.0.1.</span>'},
  {title:'⑦ Router 2: indirekt → Next Hop 172.17.0.1', path:[P.R2,P.R1], router:2, row:0, lbl:REP, kind:'rep',
-  text:'Router 2: Für <b>192.168.1.0</b> geht es an <b>172.17.0.1</b> (Router 1).'},
+  text:'Router 2: Für <b>192.168.1.0</b> geht es über sein Interface <b>172.17.0.2</b> an <b>172.17.0.1</b> (Router 1).'},
  {title:'⑧ Router 1: direkt → Antwort ist zurück', path:[P.R1,P.SW1,P.L], router:1, row:0, lbl:REP, kind:'rep',
   text:'Router 1 ist mit <b>192.168.1.0</b> direkt verbunden und stellt die Antwort über <b>192.168.1.254</b> zu. Hin- und Rückweg funktionieren. Das war ein Paket, das insgesamt <b>6 Router-Entscheidungen</b> gebraucht hat.'}
 ];
@@ -671,9 +673,9 @@ function buildRTables(){
     const c=document.createElement('div'); c.className='card rtcard'; c.id='rtc'+r;
     let h=`<h3>Router ${r} <span class="pill">${RT[r].filter(x=>x[0]==='d').length}× direkt</span></h3><table class="rt"><tr><th>Zielnetz</th><th>Maske</th><th>Weg</th></tr>`;
     NETS.forEach((n,ni)=>{
-      const [t,a]=RT[r][ni];
+      const [t,nh,ifc]=RT[r][ni];
       const gone = fault.checked && r===3 && ni===0;
-      h+=`<tr id="rt${r}-${ni}" class="${gone?'gone':''}"><td>${n.net}</td><td>/${n.mask.endsWith('252')?30:24}</td><td>${gone?'<b>fehlt!</b>':(t==='d'?`<span class="d">direkt</span> · IF ${a}`:`<span class="i">→ NH</span> ${a}`)}</td></tr>`;
+      h+=`<tr id="rt${r}-${ni}" class="${gone?'gone':''}"><td>${n.net}</td><td>/${n.mask.endsWith('252')?30:24}</td><td>${gone?'<b>fehlt!</b>':(t==='d'?`<span class="d">direkt</span> · IF ${ifc}`:`<span class="i">NH</span> ${nh} · IF ${ifc}`)}</td></tr>`;
     });
     h+='</table>'; c.innerHTML=h; box.appendChild(c);
   });
@@ -736,30 +738,28 @@ const rtabs=document.getElementById('rtabs');
 (function(){const c=document.getElementById('netsvg').cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[id]').forEach(e=>{ if(e.id==='packet'||e.id==='drop') e.remove(); else e.removeAttribute('id');});document.getElementById('selfnet').appendChild(c);})();
 function buildSelf(){
   const t=document.getElementById('selftable');
-  let h=`<tr><th>Zielnetzwerk</th><th>Netzmaske</th><th>Art</th><th>Interface bzw. Next Hop</th></tr>`;
+  let h=`<tr><th>Zielnetzwerk</th><th>Netzmaske</th><th>Next Hop<br><span class="hint">bei direkt leer lassen</span></th><th>Interface<br><span class="hint">immer eintragen</span></th></tr>`;
   NETS.forEach((n,i)=>{
     h+=`<tr id="sr${i}"><td class="mono">${n.net}<br><span class="hint">${n.name}</span></td>
     <td><select id="sm${i}"><option value="">– wählen –</option><option>255.255.255.0</option><option>255.255.255.252</option><option>255.255.0.0</option></select></td>
-    <td><select id="st${i}"><option value="">– wählen –</option><option value="d">direkt (Interface)</option><option value="i">indirekt (Next Hop)</option></select></td>
-    <td><input id="sa${i}" placeholder="z. B. 172.17.0.2" autocomplete="off"><div class="fb" id="sf${i}"></div></td></tr>`;
+    <td><input id="sn${i}" placeholder="leer oder IP" autocomplete="off"></td>
+    <td><input id="sa${i}" placeholder="eigene IP" autocomplete="off"><div class="fb" id="sf${i}"></div></td></tr>`;
   });
   t.innerHTML=h; document.getElementById('selfResult').innerHTML='';
 }
 function checkSelf(){
   let ok=0;
   NETS.forEach((n,i)=>{
-    const [t,a]=RT[selR][i];
-    const m=document.getElementById('sm'+i).value, ty=document.getElementById('st'+i).value, ad=document.getElementById('sa'+i).value.trim();
+    const [t,nh,ifc]=RT[selR][i];
+    const m=document.getElementById('sm'+i).value, hn=document.getElementById('sn'+i).value.trim(), ad=document.getElementById('sa'+i).value.trim();
     const row=document.getElementById('sr'+i), fb=document.getElementById('sf'+i);
     let msg='';
     if(m!==n.mask) msg = m? (n.mask.endsWith('252')?'Maske: Das ist ein Verbindungsnetz zwischen zwei Routern (/30).':'Maske: Die LANs sind /24.') : 'Maske fehlt.';
-    else if(ty!==t) msg = t==='d' ? 'Art: Router '+selR+' hat selbst eine IP in diesem Netz, steht also „mit einem Bein drin“ → direkt.' : 'Art: Router '+selR+' hat keine eigene IP in diesem Netz → indirekt über einen Nachbarn.';
-    else if(ad!==a){
-      if(t==='d') msg='Bei „direkt“ kommt die <b>eigene</b> IP des Routers in diesem Netz hinein.';
-      else if(IFACES[selR].includes(ad)) msg='Das ist eine eigene Adresse von Router '+selR+'. An sich selbst kann er das Paket nicht weitergeben. Gesucht ist der Nachbar.';
-      else if(!ad) msg='Adresse fehlt.';
-      else msg='Ist das wirklich der <b>direkte Nachbar auf der gemeinsamen Leitung</b>? Der Next Hop muss im selben Netz liegen wie ein eigenes Interface.';
-    }
+    else if(t==='d' && hn) msg='Next Hop: Router '+selR+' hat selbst eine IP in diesem Netz, steht also „mit einem Bein drin“ → direkt. Next Hop leer lassen.';
+    else if(t==='i' && !hn) msg='Next Hop fehlt: Router '+selR+' hat keine eigene IP in diesem Netz → indirekt über einen Nachbarn.';
+    else if(t==='i' && hn!==nh) msg = IFACES[selR].includes(hn) ? 'Next Hop: Das ist eine eigene Adresse von Router '+selR+'. An sich selbst kann er das Paket nicht weitergeben. Gesucht ist der Nachbar.' : 'Next Hop: Ist das wirklich der <b>direkte Nachbar auf der gemeinsamen Leitung</b>?';
+    else if(!ad) msg='Interface fehlt. Es wird <b>immer</b> eingetragen, auch wenn ein Next Hop drinsteht.';
+    else if(ad!==ifc) msg = t==='d' ? 'Interface: Bei „direkt“ kommt die <b>eigene</b> IP des Routers in diesem Netz hinein.' : 'Interface: Gesucht ist die <b>eigene</b> IP von Router '+selR+' auf der Leitung zum Next Hop. Sie liegt im selben Netz wie der Next Hop.';
     row.className = msg?'badrow':'okrow'; fb.innerHTML=msg; if(!msg) ok++;
   });
   document.getElementById('selfResult').innerHTML = ok===5
@@ -767,7 +767,7 @@ function checkSelf(){
     : `<div class="tip">${ok} von 5 Zeilen richtig. Die Hinweise stehen direkt in den Zeilen. Verbessere die markierten Zeilen und prüfe noch einmal.</div>`;
 }
 document.getElementById('checkSelf').onclick=checkSelf;
-document.getElementById('solveSelf').onclick=()=>{NETS.forEach((n,i)=>{const [t,a]=RT[selR][i];document.getElementById('sm'+i).value=n.mask;document.getElementById('st'+i).value=t;document.getElementById('sa'+i).value=a;});checkSelf();};
+document.getElementById('solveSelf').onclick=()=>{NETS.forEach((n,i)=>{const [t,nh,ifc]=RT[selR][i];document.getElementById('sm'+i).value=n.mask;document.getElementById('sn'+i).value=nh;document.getElementById('sa'+i).value=ifc;});checkSelf();};
 document.getElementById('clearSelf').onclick=buildSelf;
 buildSelf();
 
@@ -781,7 +781,8 @@ const QUIZ=[
  {q:'Router 2 will ein Paket ins LAN 3 schicken. Next Hop?',o:['172.18.0.1','172.18.0.2','192.168.3.254'],c:1,ex:'172.18.0.1 ist Router 2 selbst. Der Nachbar auf der Leitung WAN 2 ist Router 3 mit 172.18.0.2.'},
  {q:'Welche Maske gehört zu /30?',o:['255.255.255.0','255.255.255.252','255.255.0.0'],c:1,ex:'30 Einsen: 8+8+8+6 → letzter Block 11111100 = 252. Das ergibt 4 Adressen, davon 2 nutzbar.'},
  {q:'Wie viele Zeilen hat die Tabelle von Router 1 bei TECHNIX (ohne Default Route)?',o:['2','3','5'],c:2,ex:'Ein Eintrag pro Netz im Plan: 3 LANs + 2 WAN-Verbindungen = 5. Die WAN-Netze werden gern vergessen.'},
- {q:'Bei einem direkt verbundenen Netz trägt man ein …',o:['… nur das Interface (eigene IP)','… nur den Next Hop','… beides'],c:0,ex:'Direkt heißt: kein weiterer Router dazwischen, also gibt es keinen Next Hop.'},
+ {q:'Bei einem direkt verbundenen Netz trägt man ein …',o:['… nur das Interface (eigene IP)','… nur den Next Hop','… beides'],c:0,ex:'Direkt heißt: kein weiterer Router dazwischen, also gibt es keinen Next Hop. Das Interface steht aber immer drin.'},
+ {q:'Router 1 schickt ein Paket ins LAN 3 (Next Hop 172.17.0.2). Was kommt in die Spalte Interface?',o:['Nichts, bei indirekt bleibt sie leer','172.17.0.1','192.168.1.254'],c:1,ex:'Das Interface wird immer eingetragen: die eigene IP auf der Leitung zum Next Hop. Next Hop und Interface liegen beide in WAN 1.'},
  {q:'Ping kommt bei PC 3 an, PC 1 bekommt aber keine Antwort. Was ist die typische Ursache?',o:['Kabel defekt','Ein Router auf dem Rückweg kennt das Netz von PC 1 nicht','PC 3 ist ausgeschaltet'],c:1,ex:'Die Anfrage kam ja an, also stimmen Kabel und Hinweg. Es fehlt die Rückroute.'},
  {q:'Was ist kein Routing-Protokoll für dynamisches Routing?',o:['RIP','OSPF','ARP'],c:2,ex:'ARP findet zu einer IP die passende MAC-Adresse im lokalen Netz. Mit Routing hat es nichts zu tun.'},
  {q:'Ein Router hat einen Eintrag für 192.168.3.0/24 und eine Default Route. Ziel ist 192.168.3.85. Welche Regel gilt?',o:['Die Default Route, weil sie immer passt','192.168.3.0/24, weil sie genauer ist (längere Maske)','Die Zeile, die weiter oben steht'],c:1,ex:'Longest Prefix Match: Der spezifischste Treffer gewinnt, die Reihenfolge der Zeilen ist egal.'}
@@ -822,6 +823,7 @@ const FAQ=[
  ]},
  {g:'Routing-Tabelle ausfüllen',items:[
   ['Warum gibt es bei „direkt“ keinen Next Hop?','Weil kein weiterer Router dazwischen ist. Wenn der Router das Paket über dieses Interface rausschickt, ist es schon im Zielnetz.','Der Router stellt das Paket dann selbst zu: Per ARP ermittelt er die MAC-Adresse des Zielgeräts und schickt den Rahmen direkt dorthin.'],
+  ['Muss ich bei einem Next Hop auch das Interface eintragen?','Ja. Das Interface wird <b>immer</b> eingetragen. Bei indirekten Routen ist es die eigene IP auf der Leitung zum Next Hop.','Beispiel Router 1 → LAN 3: Next Hop 172.17.0.2, Interface 172.17.0.1. Beide liegen im selben Netz (WAN 1). So sieht man auch sofort, über welchen Anschluss das Paket den Router verlässt. In der Cisco-CLI kann man das Ausgangs-Interface zusätzlich angeben: <code>ip route 192.168.3.0 255.255.255.0 g0/1 172.17.0.2</code>.'],
   ['Welche Adresse kommt als Next Hop rein? Router 2 hat doch drei.','Immer die Adresse des Nachbarn <b>auf der gemeinsamen Leitung</b>, also die Seite des Nachbarn, die zu mir zeigt.','Prüftrick: Der Next Hop liegt immer im selben Netz wie eines der eigenen Interfaces. Für Router 1 ist das WAN 1 (172.17.0.0/30), deshalb kommt 172.17.0.2 hinein und nicht 172.18.0.1 oder 192.168.2.254.'],
   ['Muss ich die Verbindungsnetze (WAN) auch eintragen?','Ja. In der Aufgabe kommt <b>jedes</b> Netz aus dem Plan in die Tabelle. Bei Router 1 ist WAN 2 zum Beispiel indirekt über 172.17.0.2.','Für den reinen Verkehr zwischen den LANs bräuchte man die fremden WAN-Netze streng genommen nicht. Ohne sie kann man aber z. B. Router 3 nicht direkt anpingen oder verwalten. In der Aufgabe gilt: vollständig = alle Netze.'],
   ['Muss ich das eigene LAN auch eintragen?','Ja, als direkten Eintrag mit dem Interface. In Packet Tracer passiert das automatisch (C-Eintrag).','Sobald ein Interface eine IP hat und aktiv ist („no shutdown“), legt der Router den Connected-Eintrag selbst an.'],
